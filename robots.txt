@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://slicpdf.github.io/sitemap.xml

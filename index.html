@@ -4,15 +4,23 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Разрезать PDF на задачи в PNG и PDF онлайн</title>
+    <title>Разрезать PDF на задачи или на несколько частей по горизонтали онлайн</title>
+    <meta name="description" content="Автоматическая и ручная нарезка PDF на отдельные задачи в PNG и PDF. Разрезать страницы PDF по горизонтали на любое количество частей онлайн.">
+    <meta name="keywords" content="нарезка pdf на задачи, разрезать pdf на задачи онлайн, вырезать задачи из pdf в png, разрезать страницу pdf по горизонтали на несколько частей, разделитель pdf">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="slicpdf">
+    <meta property="og:title" content="Разрезать PDF на задачи или по горизонтали на части">
+    <meta property="og:description" content="Автоматическая и ручная нарезка PDF на отдельные задания в PNG и PDF. Удобное деление страниц по горизонтали на любое количество фрагментов.">
     <link rel="icon" href="pdf_favicon.svg" type="image/svg+xml">
+    <script src="libs/pdf.min.js"></script>
+    <script src="libs/pdf-lib.min.js"></script>
+    <script src="libs/jszip.min.js"></script>
     <script>
-        const cdnBase = "https://" + "cdnjs." + "cloudflare." + "com/" + "ajax/" + "libs/";
-        ["pdf.js/3.4.120/pdf.min.js", "pdf-lib/1.17.1/pdf-lib.min.js", "jszip/3.10.1/jszip.min.js"].forEach(lib => {
-            const s = document.createElement('script');
-            s.src = cdnBase + lib;
-            document.head.appendChild(s);
-        });
+        const siteOrigin = "https://" + "slicpdf." + "github." + "io/";
+        const ogUrl = document.createElement('meta');
+        ogUrl.setAttribute('property', 'og:url');
+        ogUrl.setAttribute('content', siteOrigin);
+        document.head.appendChild(ogUrl);
     </script>
     <style>
         html, body { height: 100%; margin: 0; }
@@ -55,13 +63,14 @@
             text-align: center; border: 2px dashed transparent;
             transition: border-color 0.2s, background-color 0.2s;
         }
-        .local-privacy-badge {
+        .lang-switcher {
             position: absolute; top: 14px; right: 16px;
-            display: inline-flex; align-items: center; gap: 6px;
-            color: #5a6e65; font-size: 13px; font-weight: 500;
-            line-height: 1.2; cursor: help; user-select: none; opacity: 0.88;
+            padding: 5px 10px; border-radius: 8px;
+            border: 1px solid #d2d2d7; background: #f9f9fb;
+            font-size: 13px; font-weight: 500; color: #1d1d1f;
+            cursor: pointer; outline: none; transition: border-color 0.15s;
         }
-        .local-privacy-badge svg { flex-shrink: 0; }
+        .lang-switcher:hover { border-color: #86868b; }
         .header.drag-over { border-color: #0071e3; background-color: #f0f8ff; }
         .header.is-busy-drop { border-color: transparent !important; background-color: #ffffff !important; }
         @keyframes tp-shimmer {
@@ -334,6 +343,56 @@
             z-index: 9999; transition: opacity 0.15s ease;
         }
         #sb-floating-tip.visible { opacity: 1; visibility: visible; }
+                .site-footer {
+            margin: 32px auto 16px; padding: 18px 16px 6px; max-width: 780px;
+            background: transparent; border-top: 1px solid #d2d2d7;
+            font-size: 12.5px; line-height: 1.5; color: #86868b; text-align: center;
+        }
+        .site-footer p { margin: 0 0 4px; }
+        .site-footer b { color: #6e6e73; font-weight: 600; }
+        .footer-bar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+            gap: 10px 18px; margin-top: 12px; font-size: 12.5px; color: #86868b;
+        }
+        .footer-feedback-btn {
+            background: transparent; color: #0071e3; border: 1px solid rgba(0, 113, 227, 0.35);
+            border-radius: 7px; padding: 4px 11px; font-size: 12.5px; font-weight: 500;
+            cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .footer-feedback-btn:hover { background: rgba(0, 113, 227, 0.08); border-color: #0071e3; }
+        .fb-modal-backdrop {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.42);
+            backdrop-filter: blur(3px); z-index: 10000;
+            display: none; align-items: center; justify-content: center; padding: 16px;
+        }
+        .fb-modal-backdrop.open { display: flex; }
+        .fb-modal {
+            background: #ffffff; border-radius: 14px; width: 100%; max-width: 400px;
+            padding: 20px 22px; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22); text-align: left;
+        }
+        .fb-modal-head {
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+        }
+        .fb-modal-head h4 { margin: 0; font-size: 17px; color: #1d1d1f; }
+        .fb-close-btn {
+            background: transparent; border: none; font-size: 22px; line-height: 1;
+            color: #86868b; cursor: pointer; padding: 2px 6px; border-radius: 6px;
+        }
+        .fb-close-btn:hover { background: #f2f2f7; color: #1d1d1f; }
+        .fb-field { margin-bottom: 12px; }
+        .fb-field label { display: block; font-size: 12.5px; font-weight: 600; color: #3a3a3c; margin-bottom: 5px; }
+        .fb-field select, .fb-field textarea {
+            width: 100%; box-sizing: border-box; padding: 8px 10px;
+            border: 1px solid #d2d2d7; border-radius: 8px; font-family: inherit; font-size: 13.5px;
+        }
+        .fb-field textarea { min-height: 100px; resize: vertical; }
+        .fb-submit-btn {
+            width: 100%; padding: 10px; background: #0071e3; color: #ffffff;
+            border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;
+        }
+        .fb-submit-btn:hover { background: #0077ed; }
+        .fb-submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
 
     </style>
 </head>
@@ -341,17 +400,13 @@
 <body>
 <div class="container">
     <div class="header" id="drop-zone">
-        <div class="local-privacy-badge" data-tip="Программа работает офлайн после загрузки страницы. Настройки и разметка PDF сохраняются локально в браузере, что позволяет вернуться к редактированию ранее выбранного документа, а также автоматически применяются к новым файлам из той же серии (по первому слову в имени).">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="4" y="11" width="16" height="10" rx="2.5"/>
-                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
-                <circle cx="12" cy="16" r="1" fill="currentColor"/>
-            </svg>
-            <span>На вашем устройстве</span>
-        </div>
-        <h2>Разрезать PDF на задачи</h2>
+        <select id="lang-select" class="lang-switcher" aria-label="Language">
+            <option value="ru">RU</option>
+            <option value="en">EN</option>
+        </select>
+        <h2 data-i18n="header_title">Разрезать PDF на задачи</h2>
         <div id="intro-description-box" class="intro-box">
-            <p>Инструмент автоматически находит границы заданий на страницах PDF, позволяет вручную уточнить разрезы, привязать рисунки и выгрузить каждую задачу отдельным файлом PNG или отдельными страницами PDF.</p>
+            <p data-i18n="intro_desc">Инструмент автоматически находит границы заданий на страницах PDF, позволяет вручную уточнить разрезы, привязать рисунки и выгрузить каждую задачу отдельным файлом PNG или отдельными страницами PDF.</p>
             <svg class="intro-diagram" width="356" height="180" viewBox="0 0 356 180" id="intro-svg-diagram">
                 <rect x="16" y="16" width="126" height="148" rx="8" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.5"/>
                 <rect x="26" y="26" width="106" height="122" rx="4" fill="none" stroke="#0071e3" stroke-width="1.3" stroke-dasharray="4 3"/>
@@ -400,8 +455,8 @@
             </svg>
         </div>
         <div id="instructions-box" class="instructions-box">
-            <div class="instructions-title">Инструкция</div>
-            <ul>
+            <div class="instructions-title" data-i18n="inst_title">Инструкция</div>
+            <ul id="instructions-list">
                 <li><b>Синие линии по краям:</b> перетаскивайте для обрезки полей (в настройках можно установить значения полей для всех страниц).</li>
                 <li><b>Красные линии разреза:</b> <b>Двойной клик</b> — добавить линию; перетаскивание — сдвинуть; <b>Alt (Option) + клик</b> — удалить.</li>
                 <li><b>Исключение задач:</b> <b>Alt (Option) + клик</b> по области задачи — исключить из экспорта (красная штриховка); повторный <b>Alt + клик</b> — вернуть.</li>
@@ -410,7 +465,7 @@
             </ul>
         </div>
         <label class="file-input-label" id="file-input-label">
-            <span id="file-btn-text">Выбрать или перетащить файл PDF</span>
+            <span id="file-btn-text" data-i18n="select_file">Выбрать или перетащить файл PDF</span>
             <input type="file" id="pdf-file" accept="application/pdf">
         </label>
         <div id="header-progress" class="header-progress-box">
@@ -419,119 +474,148 @@
         </div>
     </div>
     <div id="pages-container"></div>
+        <footer class="site-footer">
+            <p><b data-i18n="footer_local_b">Локальная обработка в браузере без отправки файлов на сервер.</b></p>
+            <p data-i18n="footer_local_p">Разметка и настройки сохраняются на вашем устройстве: вы можете вернуться к работе над документом позже или автоматически применить настройки к новым файлам из той же серии.</p>
+            <div class="footer-bar">
+                <span><span data-i18n="footer_stat_label">Обработано документов:</span> <b id="stat-downloads">—</b></span>
+                <button type="button" id="open-feedback-btn" class="footer-feedback-btn" data-i18n="footer_fb_btn">Отзыв или предложение</button>
+            </div>
+        </footer>
+
+    <div id="fb-modal-backdrop" class="fb-modal-backdrop" role="dialog" aria-modal="true">
+        <div class="fb-modal">
+            <div class="fb-modal-head">
+                <h4 data-i18n="fb_modal_title">Обратная связь</h4>
+                <button type="button" id="close-feedback-btn" class="fb-close-btn" aria-label="Close">×</button>
+            </div>
+            <form id="feedback-form">
+                <input type="hidden" name="access_key" value="7ba45657-3e3b-411d-8c17-7bd496ced7d2">
+                <input type="checkbox" name="botcheck" style="display: none;">
+                <div class="fb-field">
+                    <label for="fb-subject" data-i18n="fb_subject_label">Тема обращения</label>
+                    <select id="fb-subject" name="subject">
+                        <option value="[slicpdf] Предложение или идея" data-i18n="fb_opt_idea">Предложение или идея</option>
+                        <option value="[slicpdf] Сообщение об ошибке" data-i18n="fb_opt_bug">Сообщение об ошибке</option>
+                        <option value="[slicpdf] Общий отзыв" data-i18n="fb_opt_other">Общий отзыв</option>
+                    </select>
+                </div>
+                <div class="fb-field">
+                    <label for="fb-message" data-i18n="fb_msg_label">Сообщение</label>
+                    <textarea id="fb-message" name="message" required data-i18n-ph="fb_msg_ph" placeholder="Опишите предложение или проблему..."></textarea>
+                </div>
+                <button type="submit" id="fb-submit-btn" class="fb-submit-btn" data-i18n="fb_submit_btn">Отправить</button>
+            </form>
+        </div>
+    </div>
+
 </div>
 <aside id="settings-sidebar" class="settings-sidebar">
     <div class="sb-sticky-header">
-        <h3 class="sb-title">Настройки</h3>
-        <button type="button" id="reset-btn" class="sb-header-reset-btn" data-tip="Вернуть настройки и разметку к заводским значениям (можно отменить через Ctrl+Z).">
+        <h3 class="sb-title" data-i18n="sb_settings">Настройки</h3>
+        <button type="button" id="reset-btn" class="sb-header-reset-btn" data-i18n-tip="tip_reset" data-tip="Вернуть настройки и разметку к заводским значениям (можно отменить через Ctrl+Z).">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
                 <path d="M3 3v5h5"/>
             </svg>
-            <span>Сброс</span>
+            <span data-i18n="btn_reset">Сброс</span>
         </button>
     </div>
     <div id="sb-body" class="sb-body">
         <div class="sb-group">
-            <div class="sb-group-title">Обрезка полей</div>
-            <div class="sb-control lockable-control" data-tip="Минимальный отступ от верхнего края для всех страниц документа (верхняя синяя линия). Позволяет автоматически отсекать верхние колонтитулы и заголовки.">
-                <label for="top-margin-slider">Сверху:</label>
+            <div class="sb-group-title" data-i18n="grp_margins">Обрезка полей</div>
+            <div class="sb-control lockable-control" data-i18n-tip="tip_top_margin" data-tip="Минимальный отступ от верхнего края для всех страниц документа (верхняя синяя линия). Позволяет автоматически отсекать верхние колонтитулы и заголовки.">
+                <label for="top-margin-slider" data-i18n="lbl_top">Сверху:</label>
                 <input type="range" id="top-margin-slider" min="6" max="250" value="6">
                 <span id="top-margin-value" class="val-label">6 px</span>
             </div>
-            <div class="sb-control lockable-control" data-tip="Минимальный отступ от нижнего края для всех страниц документа (нижняя синяя линия). Позволяет автоматически отсекать номера страниц и нижние колонтитулы.">
-                <label for="bottom-margin-slider">Снизу:</label>
+            <div class="sb-control lockable-control" data-i18n-tip="tip_bot_margin" data-tip="Минимальный отступ от нижнего края для всех страниц документа (нижняя синяя линия). Позволяет автоматически отсекать номера страниц и нижние колонтитулы.">
+                <label for="bottom-margin-slider" data-i18n="lbl_bottom">Снизу:</label>
                 <input type="range" id="bottom-margin-slider" min="6" max="250" value="6">
                 <span id="bottom-margin-value" class="val-label">6 px</span>
             </div>
         </div>
         <div class="sb-group">
-            <div class="sb-group-title">Автоопределение границ задач</div>
-            <div class="sb-control lockable-control" data-tip="Способ автоматического поиска границ между задачами: по номерам в текстовом слое, по красной строке (подходит для сканов) или по пустым промежуткам между блоками.">
+            <div class="sb-group-title" data-i18n="grp_detect">Автоопределение границ задач</div>
+            <div class="sb-control lockable-control" data-i18n-tip="tip_detect_mode" data-tip="Способ автоматического поиска границ между задачами: по номерам в текстовом слое, по красной строке (подходит для сканов) или по пустым промежуткам между блоками.">
                 <select id="detect-mode">
-                    <option value="numbers" id="opt-numbers">По номерам (текст)</option>
-                    <option value="indent">По отступам (скан)</option>
-                    <option value="strips">По пустым промежуткам</option>
+                    <option value="numbers" id="opt-numbers" data-i18n="mode_numbers">По номерам (текст)</option>
+                    <option value="indent" data-i18n="mode_indent">По отступам (скан)</option>
+                    <option value="strips" data-i18n="mode_strips">По пустым промежуткам</option>
                 </select>
             </div>
             <div id="panel-strips" class="mode-panel">
-                <div class="sb-control lockable-control" data-tip="Минимальная высота полностью пустого горизонтального промежутка по всей ширине страницы, по центру которого будет поставлен разрез.">
-                    <label for="gap-slider">Толщина разрыва:</label>
+                <div class="sb-control lockable-control" data-i18n-tip="tip_gap" data-tip="Минимальная высота полностью пустого горизонтального промежутка по всей ширине страницы, по центру которого будет поставлен разрез.">
+                    <label for="gap-slider" data-i18n="lbl_gap">Толщина разрыва:</label>
                     <input type="range" id="gap-slider" min="4" max="60" value="15">
                     <span id="gap-value" class="val-label">15 px</span>
                 </div>
             </div>
             <div id="panel-numbers" class="mode-panel">
-                <div class="sb-control lockable-control" data-tip="Шаблон нумерации задач в текстовом слое PDF, по которому программа определяет начало нового задания.">
-                    <label for="num-pattern">Формат:</label>
+                <div class="sb-control lockable-control" data-i18n-tip="tip_num_pat" data-tip="Шаблон нумерации задач в текстовом слое PDF, по которому программа определяет начало нового задания.">
+                    <label for="num-pattern" data-i18n="lbl_format">Формат:</label>
                     <select id="num-pattern">
-                        <option value="dot">1. 2. 10. (с точкой)</option>
-                        <option value="paren">1) 2) 10) (со скобкой)</option>
-                        <option value="word">№ 1 / Задача 1 / Задание 1</option>
-                        <option value="subnum">1.1. / 1.2) (многоуровневый)</option>
-                        <option value="any">Любой из перечисленных</option>
+                        <option value="dot" data-i18n="pat_dot">1. 2. 10. (с точкой)</option>
+                        <option value="paren" data-i18n="pat_paren">1) 2) 10) (со скобкой)</option>
+                        <option value="word" data-i18n="pat_word">№ 1 / Задача 1 / Задание 1</option>
+                        <option value="subnum" data-i18n="pat_subnum">1.1. / 1.2) (многоуровневый)</option>
+                        <option value="any" data-i18n="pat_any">Любой из перечисленных</option>
                     </select>
                 </div>
             </div>
             <div id="panel-indent" class="mode-panel">
-                <div class="sb-control lockable-control" data-tip="Направление отступа первой строки задачи относительно основного текста: вправо (красная строка) или влево (висячий номер на полях).">
-                    <label for="indent-type">Тип сдвига:</label>
+                <div class="sb-control lockable-control" data-i18n-tip="tip_indent" data-tip="Направление отступа первой строки задачи относительно основного текста: вправо (красная строка) или влево (висячий номер на полях).">
+                    <label for="indent-type" data-i18n="lbl_shift">Тип сдвига:</label>
                     <select id="indent-type">
-                        <option value="first-line">Красная строка (вправо)</option>
-                        <option value="hanging">Висячий номер (влево)</option>
+                        <option value="first-line" data-i18n="ind_first">Красная строка (вправо)</option>
+                        <option value="hanging" data-i18n="ind_hang">Висячий номер (влево)</option>
                     </select>
                 </div>
             </div>
-            <div id="shared-left-tol-control" class="sb-control lockable-control" data-tip="Ширина зоны поиска от левой синей границы обрезки. Для режимов «По номерам» и «Висячий номер» ищет номера внутри этой зоны; для «Красной строки» основной текст начинается внутри зоны, а номера ищутся сразу правее неё.">
-                <label for="num-left-slider">Допуск слева:</label>
+            <div id="shared-left-tol-control" class="sb-control lockable-control" data-i18n-tip="tip_left_tol" data-tip="Ширина зоны поиска от левой синей границы обрезки. Для режимов «По номерам» и «Висячий номер» ищет номера внутри этой зоны; для «Красной строки» основной текст начинается внутри зоны, а номера ищутся сразу правее неё.">
+                <label for="num-left-slider" data-i18n="lbl_left_tol">Допуск слева:</label>
                 <input type="range" id="num-left-slider" min="10" max="100" value="40">
                 <span id="num-left-value" class="val-label">40 px</span>
             </div>
         </div>
         <div class="sb-section-banner">
-            <h3 class="sb-title">Экспорт</h3>
+            <h3 class="sb-title" data-i18n="sb_export">Экспорт</h3>
         </div>
         <div class="sb-group sb-export-body">
-            <div class="sb-control" data-tip="Правило формирования имён файлов PNG в архиве: по номерам задач из текста (с пометками _before и last для нераспознанных) или сквозная нумерация по порядку.">
-                <label for="png-naming-mode">Имена PNG:</label>
+            <div class="sb-control" data-i18n-tip="tip_png_name" data-tip="Правило формирования имён файлов PNG в архиве: по номерам задач из текста (с пометками _before и last для нераспознанных) или сквозная нумерация по порядку.">
+                <label for="png-naming-mode" data-i18n="lbl_png_name">Имена PNG:</label>
                 <select id="png-naming-mode">
-                    <option value="doc" id="opt-naming-doc">Как в документе</option>
-                    <option value="seq">С начала (001, 002...)</option>
+                    <option value="doc" id="opt-naming-doc" data-i18n="name_doc">Как в документе</option>
+                    <option value="seq" data-i18n="name_seq">С начала (001, 002...)</option>
                 </select>
             </div>
-            <div id="scale-control" class="sb-control" data-tip="Разрешение и плотность пикселей (DPI) при сохранении задач в PNG-картинки внутри ZIP-архива. Не влияет на экспорт в PDF.">
-                <label for="scale-slider">Масштаб PNG:</label>
+            <div id="scale-control" class="sb-control" data-i18n-tip="tip_scale" data-tip="Разрешение и плотность пикселей (DPI) при сохранении задач в PNG-картинки внутри ZIP-архива. Не влияет на экспорт в PDF.">
+                <label for="scale-slider" data-i18n="lbl_scale">Масштаб PNG:</label>
                 <input type="range" id="scale-slider" min="1.5" max="6.0" step="0.1" value="4.0">
                 <span id="scale-value" class="val-label">4.0× (288 DPI)</span>
             </div>
             <div class="sb-export-btns">
                 <button id="save-zip-btn" class="btn-zip">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <span>Скачать ZIP с PNG</span>
+                    <span data-i18n="btn_zip">Скачать ZIP с PNG</span>
                 </button>
                 <button id="save-btn" class="btn-save">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <span>Скачать разрезанный PDF</span>
+                    <span data-i18n="btn_pdf">Скачать разрезанный PDF</span>
                 </button>
             </div>
         </div>
     </div>
 </aside>
+
 <div id="sb-floating-tip"></div>
 <div id="app-toast"></div>
 <script>
     const svgEl = document.getElementById('intro-svg-diagram');
     if (svgEl) svgEl.setAttribute('xmlns', 'http://' + 'www.' + 'w3.' + 'org/' + '2000/' + 'svg');
-    function checkLibs() {
-        if (typeof pdfjsLib !== 'undefined' && typeof PDFLib !== 'undefined' && typeof JSZip !== 'undefined') {
-            const workerUrl = "https://" + "cdnjs." + "cloudflare." + "com/" + "ajax/" + "libs/" + "pdf.js/3.4.120/pdf.worker.min.js";
-            pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
-            fetch(workerUrl, { mode: 'cors', cache: 'force-cache' }).then(r => r.text()).catch(() => {});
-        } else {
-            setTimeout(checkLibs, 100);
-        }
+    if (typeof pdfjsLib !== 'undefined') {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'libs/pdf.worker.min.js';
     }
-    setTimeout(checkLibs, 100);
 
 
     let currentPdfBytes = null;
@@ -676,11 +760,10 @@
         const sbBody = document.getElementById('sb-body');
         let timer = null;
         document.querySelectorAll('[data-tip]').forEach(el => {
-            const text = el.dataset.tip;
             el.addEventListener('mouseenter', () => {
                 clearTimeout(timer);
                 timer = setTimeout(() => {
-                    tipBox.textContent = text;
+                    tipBox.textContent = el.dataset.tip;
                     tipBox.classList.add('visible');
                     const rect = el.getBoundingClientRect();
                     const tipRect = tipBox.getBoundingClientRect();
@@ -769,38 +852,38 @@
         for (let i = 0; i < afterPages.length; i++) {
             const b = beforePages[i], a = afterPages[i]; 
             if (!b || !a || JSON.stringify(b) === JSON.stringify(a)) continue;
-            const pg = `Стр.${i + 1}`;
+            const pg = `${t('page_short')}${i + 1}`;
 
-            if (a.lines.length > b.lines.length) return `добавление линии разреза (${pg})`;
-            if (a.lines.length < b.lines.length) return `удаление линии разреза (${pg})`;
-            if (JSON.stringify(a.lines) !== JSON.stringify(b.lines)) return `перемещение линии разреза (${pg})`;
+            if (a.lines.length > b.lines.length) return `${t('hist_add_cut')} (${pg})`;
+            if (a.lines.length < b.lines.length) return `${t('hist_del_cut')} (${pg})`;
+            if (JSON.stringify(a.lines) !== JSON.stringify(b.lines)) return `${t('hist_move_cut')} (${pg})`;
             if (b.left !== a.left || b.right !== a.right || b.top !== a.top || b.bottom !== a.bottom) {
-                return `изменение границ обрезки (${pg})`;
+                return `${t('hist_crop')} (${pg})`;
             }
             if (b.mergeWithPrev !== a.mergeWithPrev) {
-                return a.mergeWithPrev ? `объединение страниц (${pg})` : `разъединение страниц (${pg})`;
+                return a.mergeWithPrev ? `${t('hist_merge')} (${pg})` : `${t('hist_unmerge')} (${pg})`;
             }
             if ((a.excludedCenters?.length || 0) !== (b.excludedCenters?.length || 0)) {
                 return (a.excludedCenters?.length || 0) > (b.excludedCenters?.length || 0)
-                    ? `исключение задачи (${pg})` : `возврат задачи (${pg})`;
+                    ? `${t('hist_excl')} (${pg})` : `${t('hist_incl')} (${pg})`;
             }
-            if (a.masks.length > b.masks.length) return `добавление маски (${pg})`;
-            if (a.masks.length < b.masks.length) return `удаление маски (${pg})`;
+            if (a.masks.length > b.masks.length) return `${t('hist_add_mask')} (${pg})`;
+            if (a.masks.length < b.masks.length) return `${t('hist_del_mask')} (${pg})`;
 
             for (let m = 0; m < a.masks.length; m++) {
                 const bm = b.masks[m], am = a.masks[m]; 
                 if (JSON.stringify(bm.targets) !== JSON.stringify(am.targets)) {
-                    const addedT = (am.targets || []).find(t => !(bm.targets || []).some(bt => bt.page === t.page && bt.taskIdx === t.taskIdx));
-                    const remT = (bm.targets || []).find(t => !(am.targets || []).some(at => at.page === t.page && at.taskIdx === t.taskIdx));
-                    const t = addedT || remT;
-                    const tLabel = t ? `Стр.${t.page + 1} ${formatTaskDisplayNum(t.page, t.taskIdx)}` : pg;
-                    return addedT ? `привязка маски к ${tLabel}` : `снятие привязки от ${tLabel}`;
+                    const addedT = (am.targets || []).find(tgt => !(bm.targets || []).some(bt => bt.page === tgt.page && bt.taskIdx === tgt.taskIdx));
+                    const remT = (bm.targets || []).find(tgt => !(am.targets || []).some(at => at.page === tgt.page && at.taskIdx === tgt.taskIdx));
+                    const tgt = addedT || remT;
+                    const tLabel = tgt ? `${t('page_short')}${tgt.page + 1} ${formatTaskDisplayNum(tgt.page, tgt.taskIdx)}` : pg;
+                    return addedT ? `${t('hist_link_mask')} ${tLabel}` : `${t('hist_unlink_mask')} ${tLabel}`;
                 }
-                if (bm.x !== am.x || bm.y !== am.y) return `перемещение маски (${pg})`;
-                if (bm.w !== am.w || bm.h !== am.h) return `изменение размера маски (${pg})`;
+                if (bm.x !== am.x || bm.y !== am.y) return `${t('hist_move_mask')} (${pg})`;
+                if (bm.w !== am.w || bm.h !== am.h) return `${t('hist_resize_mask')} (${pg})`;
             }
         }
-        return "действие с разметкой";
+        return t('hist_default');
     }
 
     function applySettingsObjectToUI(s) {
@@ -864,8 +947,9 @@
         refreshAllOverlays();
         saveLayoutToStorage();
         if (snapshot.settings) saveProfileToStorage();
-        const desc = fixedLabel || snapshot.actionLabel || describeHistoryDiff(pagesData, beforePages);
-        const prefix = direction === 'redo' ? 'Повторено' : 'Отменено';
+        const rawLabel = fixedLabel || snapshot.actionLabel;
+        const desc = rawLabel ? t(rawLabel) : describeHistoryDiff(pagesData, beforePages);
+        const prefix = direction === 'redo' ? t('hist_redone') : t('hist_undone');
         showToast(`${prefix}: ${desc}.`, 'default', 2800);
         return desc;
     }
@@ -1330,15 +1414,15 @@
     }
 
     function initSettingsListeners() {
-        bindSliderUndo(topMarginSlider, 'изменение верхнего поля');
-        bindSliderUndo(bottomMarginSlider, 'изменение нижнего поля');
-        bindSliderUndo(gapSlider, 'изменение толщины разрыва');
-        bindSliderUndo(numLeftSlider, 'изменение допуска слева');
-        bindSliderUndo(scaleSlider, 'изменение масштаба PNG');
+        bindSliderUndo(topMarginSlider, 'hist_top_margin');
+        bindSliderUndo(bottomMarginSlider, 'hist_bot_margin');
+        bindSliderUndo(gapSlider, 'hist_gap');
+        bindSliderUndo(numLeftSlider, 'hist_left_tol');
+        bindSliderUndo(scaleSlider, 'hist_scale');
 
         detectModeSelect.addEventListener('change', async (e) => {
             if (isManualEdited) return;
-            pushUndoState('смена режима автоопределения');
+            pushUndoState('hist_detect_mode');
             updateDetectModeUI(e.target.value);
             applyAutoCutsToAllPages(false);
             await saveSettingsAndLayout();
@@ -1373,7 +1457,7 @@
 
         numPatternSelect.addEventListener('change', async (e) => {
             if (isManualEdited) return;
-            pushUndoState('смена формата номера');
+            pushUndoState('hist_num_pat');
             currentNumPattern = e.target.value;
             applyAutoCutsToAllPages(false);
             await saveSettingsAndLayout();
@@ -1388,14 +1472,14 @@
         });
         indentTypeSelect.addEventListener('change', async (e) => {
             if (isManualEdited) return;
-            pushUndoState('смена типа сдвига');
+            pushUndoState('hist_indent_type');
             currentIndentMode = e.target.value;
             applyAutoCutsToAllPages(false);
             await saveSettingsAndLayout();
         });
 
         pngNamingSelect.addEventListener('change', async (e) => {
-            pushUndoState('смена режима имён PNG');
+            pushUndoState('hist_png_name');
             updatePngNamingUI(e.target.value);
             await saveSettingsAndLayout();
         });
@@ -1420,19 +1504,20 @@
             pageVisibilityObserver = null;
         }
         activeViewerPdf = null;
-        showHeaderProgress("Чтение файла и текстового слоя...", 5);
+        showHeaderProgress(t('prog_read'), 5);
         document.getElementById('pages-container').innerHTML = "";
         pagesData = []; 
         pageAnalysisCache = []; 
         undoStack = []; 
         redoStack = []; 
         pendingMask = null;
+        docCounted = false;
 
         const reader = new FileReader();
         reader.onerror = () => hideHeaderProgress();
         reader.onload = async function() {
             try {
-                showHeaderProgress("Чтение файла и текстового слоя...", 10);
+                showHeaderProgress(t('prog_read'), 10);
                 currentPdfBytes = new Uint8Array(this.result);
                 const pdf = await pdfjsLib.getDocument({data: currentPdfBytes.slice()}).promise;
                 activeViewerPdf = pdf;
@@ -1478,12 +1563,12 @@
                 let totalTextItems = 0;
                 for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
                     const pctStart = Math.round(10 + ((pageNum - 0.5) / pdf.numPages) * 90);
-                    showHeaderProgress(`Анализ документа: стр. ${pageNum} из ${pdf.numPages}`, pctStart);
+                    showHeaderProgress(`${t('prog_analyze')} ${pageNum} ${t('prog_of')} ${pdf.numPages}`, pctStart);
                     const buf = await analyzePageData(pdf, pageNum);
                     totalTextItems += buf.textItems.length;
                     pageBuffers.push(buf);
                     const pctEnd = Math.round(10 + (pageNum / pdf.numPages) * 90);
-                    showHeaderProgress(`Анализ документа: стр. ${pageNum} из ${pdf.numPages}`, pctEnd);
+                    showHeaderProgress(`${t('prog_analyze')} ${pageNum} ${t('prog_of')} ${pdf.numPages}`, pctEnd);
                 }
 
 
@@ -1515,14 +1600,14 @@
                 }
 
                 const modeLabels = {
-                    numbers: 'по номерам',
-                    indent: 'по отступам',
-                    strips: 'по пустым промежуткам'
+                    numbers: t('mode_lbl_numbers'),
+                    indent: t('mode_lbl_indent'),
+                    strips: t('mode_lbl_strips')
                 };
 
                 const hintText = savedPages
-                    ? "Разметка восстановлена."
-                    : `Применена авторазметка ${modeLabels[chosenMode] || ''}${hasTextLayer ? '' : ' (текст не найден)'}.`;
+                    ? t('toast_restored')
+                    : `${t('toast_auto_applied')} ${modeLabels[chosenMode] || ''}${hasTextLayer ? '' : t('toast_no_text')}.`;
 
                 updateDetectModeUI(chosenMode);
                 isManualEdited = initialLocked;
@@ -1535,7 +1620,7 @@
                 settingsSidebar.classList.add('visible');
                 document.getElementById('intro-description-box').style.display = 'none';
                 document.getElementById('instructions-box').style.display = 'block';
-                document.getElementById('file-btn-text').innerText = "Выбрать другой файл PDF";
+                document.getElementById('file-btn-text').innerText = t('select_other_file');
 
                 for (let i = 0; i < pageBuffers.length; i++) {
                     renderAnalyzedPage(pageBuffers[i], savedPages ? savedPages[i] : null); 
@@ -1756,7 +1841,7 @@
 
         const wrapper = document.createElement('div');
         wrapper.className = 'page-wrapper';
-        wrapper.innerHTML = '<div class="page-title">Страница ' + pageNum + '</div>';
+        wrapper.innerHTML = '<div class="page-title">' + t('page_label') + ' ' + pageNum + '</div>';
 
         const workspace = document.createElement('div');
         workspace.className = 'workspace';
@@ -1861,7 +1946,7 @@
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'merge-btn';
-            btn.innerText = '🔗 Продолжение предыдущей задачи';
+            btn.innerText = t('merge_btn');
             btn.addEventListener('mousedown', (e) => e.stopPropagation());
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -1981,7 +2066,7 @@
                 };
                 pagesData[pageIdx].masks.push(newMask); 
                 pendingMask = { pageIdx, maskId: newMask.id };
-                showToast("Кликните по задаче для привязки (Esc — отмена)", 'default', 0);
+                showToast(t('toast_link_mask'), 'default', 0);
                 refreshAllOverlays();
 
                 saveLayoutToStorage();
@@ -2167,28 +2252,28 @@
             el.style.left = (m.x * w) + 'px'; el.style.top = (m.y * h) + 'px';
             el.style.width = (m.w * w) + 'px'; el.style.height = (m.h * h) + 'px';
 
-            let label = 'Ластик';
+            let label = t('mask_eraser');
             if (targets.length > 0) {
-                const formatted = targets.map(t => {
-                    const targetPage = pagesData[t.page];
-                    let taskDisplay = `[№${t.taskIdx + 1}]`; 
+                const formatted = targets.map(tgt => {
+                    const targetPage = pagesData[tgt.page];
+                    let taskDisplay = `[№${tgt.taskIdx + 1}]`; 
 
                     if (targetPage) {
                         const segs = getPageSegments(targetPage);
-                        if (t.taskIdx >= 0 && t.taskIdx < segs.length - 1) {
+                        if (tgt.taskIdx >= 0 && tgt.taskIdx < segs.length - 1) {
                             const minX = Math.min(targetPage.left, targetPage.right);
                             const maxX = Math.max(targetPage.left, targetPage.right);
-                            const detected = detectTaskNumberLabel(t.page, segs[t.taskIdx], segs[t.taskIdx + 1], minX, maxX);
+                            const detected = detectTaskNumberLabel(tgt.page, segs[tgt.taskIdx], segs[tgt.taskIdx + 1], minX, maxX);
                             if (detected) {
                                 taskDisplay = `№${detected}`;
                             }
                         }
                     }
-                    return `Стр.${t.page + 1} ${taskDisplay}`;
+                    return `${t('page_short')}${tgt.page + 1} ${taskDisplay}`;
                 }).join(', ');
-                label = (isPend ? 'Выбор: ' : '→ ') + formatted;
+                label = (isPend ? t('mask_choice') : '→ ') + formatted;
             } else if (isPend) {
-                label = 'Выберите задачу...';
+                label = t('mask_pick');
             }
 
             const badge = document.createElement('div');
@@ -2246,7 +2331,7 @@
                         saveLayoutToStorage();
                     } else {
                         pendingMask = { pageIdx, maskId: m.id };
-                        showToast("Кликните по задаче для привязки/отвязки (Esc — отмена)", 'default', 0);
+                        showToast(t('toast_toggle_mask'), 'default', 0);
                         refreshAllOverlays();
                     }
                 };
@@ -2472,7 +2557,7 @@
     }
 
     document.getElementById('save-btn').addEventListener('click', async () => {
-        showExportToast("Подготовка PDF: 5%", 5, false);
+        showExportToast(t('exp_pdf_prep'), 5, false);
         await saveLayoutToStorage();
         const plan = buildExportPlan();
         const srcDoc = await PDFLib.PDFDocument.load(currentPdfBytes.slice());
@@ -2485,7 +2570,7 @@
         for (let pIdx = 0; pIdx < plan.length; pIdx++) {
             const parts = plan[pIdx]; 
             const pct = Math.round(10 + ((pIdx + 1) / Math.max(1, plan.length)) * 80);
-            showExportToast(`Обрезка и сжатие PDF: ${pct}%`, pct, false);
+            showExportToast(`${t('exp_pdf_proc')} ${pct}%`, pct, false);
             for (const item of parts) {
 
                 if (!pageCanvases[item.pageIdx]) {
@@ -2561,18 +2646,19 @@
             outDoc.addPage(copied);
         }
 
-        showExportToast("Обрезка и сжатие PDF: 95%", 95, false);
+        showExportToast(`${t('exp_pdf_proc')} 95%`, 95, false);
         const bytes = await outDoc.save({ useObjectStreams: true, addDefaultPage: false });
         const link = document.createElement('a');
         link.href = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
         link.download = originalFileName + " (crop).pdf";
         link.click();
-        showExportToast("Готово! PDF успешно сохранён.", 100, true);
+        trackDocOnce();
+        showExportToast(t('exp_pdf_done'), 100, true);
     });
 
     document.getElementById('reset-btn').addEventListener('click', async () => {
         if (!pagesData.length) return;
-        pushUndoState('сброс настроек и разметки');
+        pushUndoState('hist_reset');
         pendingMask = null;
         hideToast();
         setSliderLocked(false);
@@ -2626,7 +2712,7 @@
 
         applyAutoCutsToAllPages(true);
         await saveSettingsAndLayout();
-        showToast("Настройки и разметка сброшены.", 'default', 2400);
+        showToast(t('toast_reset_done'), 'default', 2400);
     });
 
 
@@ -2658,7 +2744,7 @@
     }
 
     document.getElementById('save-zip-btn').addEventListener('click', async () => {
-        showExportToast("Подготовка PNG: 5%", 5, false);
+        showExportToast(t('exp_png_prep'), 5, false);
         await saveLayoutToStorage();
         const plan = buildExportPlan();
         const zip = new JSZip();
@@ -2714,7 +2800,7 @@
 
         for (let idx = 0; idx < plan.length; idx++) {
             const pct = Math.round(10 + ((idx + 1) / Math.max(1, plan.length)) * 80);
-            showExportToast(`Рендер PNG и сборка ZIP: ${pct}%`, pct, false);
+            showExportToast(`${t('exp_png_proc')} ${pct}%`, pct, false);
             const slices = []; 
 
             for (const item of plan[idx]) {
@@ -2765,13 +2851,414 @@
 
             zip.file(`${originalFileName}_task_${finalLabel}.png`, blob);
         }
-        showExportToast("Рендер PNG и сборка ZIP: 95%", 95, false);
+        showExportToast(`${t('exp_png_proc')} 95%`, 95, false);
         const link = document.createElement('a');
         link.href = URL.createObjectURL(await zip.generateAsync({ type: "blob" }));
         link.download = originalFileName + "_tasks.zip";
         link.click();
-        showExportToast("Готово! ZIP с PNG успешно сохранён.", 100, true);
+        trackDocOnce();
+        showExportToast(t('exp_png_done'), 100, true);
     });
+// Часть 1: JS (Словарь переводов TRANSLATIONS и функция t)
+let currentLang = 'ru';
+let docCounted = false;
+
+const TRANSLATIONS = {
+    ru: {
+        page_title: "Разрезать PDF на задачи или на несколько частей по горизонтали онлайн",
+        page_desc: "Автоматическая и ручная нарезка PDF на отдельные задачи в PNG и PDF. Разрезать страницы PDF по горизонтали на любое количество частей онлайн.",
+        header_title: "Разрезать PDF на задачи",
+        intro_desc: "Инструмент автоматически находит границы заданий на страницах PDF, позволяет вручную уточнить разрезы, привязать рисунки и выгрузить каждую задачу отдельным файлом PNG или отдельными страницами PDF.",
+        inst_title: "Инструкция",
+        inst_items: [
+            "<b>Синие линии по краям:</b> перетаскивайте для обрезки полей (в настройках можно установить значения полей для всех страниц).",
+            "<b>Красные линии разреза:</b> <b>Двойной клик</b> — добавить линию; перетаскивание — сдвинуть; <b>Alt (Option) + клик</b> — удалить.",
+            "<b>Исключение задач:</b> <b>Alt (Option) + клик</b> по области задачи — исключить из экспорта (красная штриховка); повторный <b>Alt + клик</b> — вернуть.",
+            "<b>Продолжение предыдущей задачи:</b> Наведите курсор на первую задачу (со 2-й стр.), чтобы приклеить её к последней задаче предыдущей страницы. Повторное нажатие отменяет привязку.",
+            "<b>Зелёные маски картинок:</b> зажмите <b>Shift + тяните мышью</b>, чтобы выделить рисунок, затем кликните по задаче — маска сразу привяжется. Если не выбирать задачу (нажать <b>Esc</b> или кликнуть мимо), маска останется с пометкой <b>«Ластик»</b> и сотрёт выделенную область при экспорте. <b>Кликните по маске</b>, чтобы привязать её к задаче, добавить ещё одну задачу или снять привязку кликом по подсвеченной зелёной области. <b>Alt + клик</b> — удалить маску."
+        ],
+        select_file: "Выбрать или перетащить файл PDF",
+        select_other_file: "Выбрать другой файл PDF",
+        footer_local_b: "Локальная обработка в браузере без отправки файлов на сервер.",
+        footer_local_p: "Разметка и настройки сохраняются на вашем устройстве: вы можете вернуться к работе над документом позже или автоматически применить настройки к новым файлам из той же серии.",
+        footer_stat_label: "Обработано документов:",
+        footer_fb_btn: "Отзыв или предложение",
+        fb_modal_title: "Обратная связь",
+        fb_subject_label: "Тема обращения",
+        fb_opt_idea: "Предложение или идея",
+        fb_opt_bug: "Сообщение об ошибке",
+        fb_opt_other: "Общий отзыв",
+        fb_msg_label: "Сообщение",
+        fb_msg_ph: "Опишите предложение или проблему...",
+        fb_submit_btn: "Отправить",
+        fb_sending: "Отправка...",
+        fb_sent_ok: "Спасибо! Сообщение отправлено.",
+        fb_sent_err: "Ошибка отправки. Попробуйте позже.",
+        sb_settings: "Настройки",
+        btn_reset: "Сброс",
+        tip_reset: "Вернуть настройки и разметку к заводским значениям (можно отменить через Ctrl+Z).",
+        grp_margins: "Обрезка полей",
+        lbl_top: "Сверху:",
+        tip_top_margin: "Минимальный отступ от верхнего края для всех страниц документа (верхняя синяя линия). Позволяет автоматически отсекать верхние колонтитулы и заголовки.",
+        lbl_bottom: "Снизу:",
+        tip_bot_margin: "Минимальный отступ от нижнего края для всех страниц документа (нижняя синяя линия). Позволяет автоматически отсекать номера страниц и нижние колонтитулы.",
+        grp_detect: "Автоопределение границ задач",
+        tip_detect_mode: "Способ автоматического поиска границ между задачами: по номерам в текстовом слое, по красной строке (подходит для сканов) или по пустым промежуткам между блоками.",
+        mode_numbers: "По номерам (текст)",
+        mode_indent: "По отступам (скан)",
+        mode_strips: "По пустым промежуткам",
+        lbl_gap: "Толщина разрыва:",
+        tip_gap: "Минимальная высота полностью пустого горизонтального промежутка по всей ширине страницы, по центру которого будет поставлен разрез.",
+        lbl_format: "Формат:",
+        tip_num_pat: "Шаблон нумерации задач в текстовом слое PDF, по которому программа определяет начало нового задания.",
+        pat_dot: "1. 2. 10. (с точкой)",
+        pat_paren: "1) 2) 10) (со скобкой)",
+        pat_word: "№ 1 / Задача 1 / Задание 1",
+        pat_subnum: "1.1. / 1.2) (многоуровневый)",
+        pat_any: "Любой из перечисленных",
+        lbl_shift: "Тип сдвига:",
+        tip_indent: "Направление отступа первой строки задачи относительно основного текста: вправо (красная строка) или влево (висячий номер на полях).",
+        ind_first: "Красная строка (вправо)",
+        ind_hang: "Висячий номер (влево)",
+        lbl_left_tol: "Допуск слева:",
+        tip_left_tol: "Ширина зоны поиска от левой синей границы обрезки. Для режимов «По номерам» и «Висячий номер» ищет номера внутри этой зоны; для «Красной строки» основной текст начинается внутри зоны, а номера ищутся сразу правее неё.",
+        sb_export: "Экспорт",
+        lbl_png_name: "Имена PNG:",
+        tip_png_name: "Правило формирования имён файлов PNG в архиве: по номерам задач из текста (с пометками _before и last для нераспознанных) или сквозная нумерация по порядку.",
+        name_doc: "Как в документе",
+        name_seq: "С начала (001, 002...)",
+        lbl_scale: "Масштаб PNG:",
+        tip_scale: "Разрешение и плотность пикселей (DPI) при сохранении задач в PNG-картинки внутри ZIP-архива. Не влияет на экспорт в PDF.",
+        btn_zip: "Скачать ZIP с PNG",
+        btn_pdf: "Скачать разрезанный PDF",
+        page_label: "Страница",
+        page_short: "Стр.",
+        merge_btn: "🔗 Продолжение предыдущей задачи",
+        mask_eraser: "Ластик",
+        mask_pick: "Выберите задачу...",
+        mask_choice: "Выбор: ",
+        toast_link_mask: "Кликните по задаче для привязки (Esc — отмена)",
+        toast_toggle_mask: "Кликните по задаче для привязки/отвязки (Esc — отмена)",
+        toast_reset_done: "Настройки и разметка сброшены.",
+        toast_restored: "Разметка восстановлена.",
+        toast_auto_applied: "Применена авторазметка",
+        toast_no_text: " (текст не найден)",
+        mode_lbl_numbers: "по номерам",
+        mode_lbl_indent: "по отступам",
+        mode_lbl_strips: "по пустым промежуткам",
+        prog_read: "Чтение файла и текстового слоя...",
+        prog_analyze: "Анализ документа: стр.",
+        prog_of: "из",
+        exp_pdf_prep: "Подготовка PDF: 5%",
+        exp_pdf_proc: "Обрезка и сжатие PDF:",
+        exp_pdf_done: "Готово! PDF успешно сохранён.",
+        exp_png_prep: "Подготовка PNG: 5%",
+        exp_png_proc: "Рендер PNG и сборка ZIP:",
+        exp_png_done: "Готово! ZIP с PNG успешно сохранён.",
+        hist_undone: "Отменено",
+        hist_redone: "Повторено",
+        hist_add_cut: "добавление линии разреза",
+        hist_del_cut: "удаление линии разреза",
+        hist_move_cut: "перемещение линии разреза",
+        hist_crop: "изменение границ обрезки",
+        hist_merge: "объединение страниц",
+        hist_unmerge: "разъединение страниц",
+        hist_excl: "исключение задачи",
+        hist_incl: "возврат задачи",
+        hist_add_mask: "добавление маски",
+        hist_del_mask: "удаление маски",
+        hist_link_mask: "привязка маски к",
+        hist_unlink_mask: "снятие привязки от",
+        hist_move_mask: "перемещение маски",
+        hist_resize_mask: "изменение размера маски",
+        hist_default: "действие с разметкой",
+        hist_top_margin: "изменение верхнего поля",
+        hist_bot_margin: "изменение нижнего поля",
+        hist_gap: "изменение толщины разрыва",
+        hist_left_tol: "изменение допуска слева",
+        hist_scale: "изменение масштаба PNG",
+        hist_detect_mode: "смена режима автоопределения",
+        hist_num_pat: "смена формата номера",
+        hist_indent_type: "смена типа сдвига",
+        hist_png_name: "смена режима имён PNG",
+        hist_reset: "сброс настроек и разметки"
+
+    },
+    en: {
+        page_title: "Split PDF into Tasks or Horizontally into Parts Online",
+        page_desc: "Automatic and manual PDF splitting into separate tasks as PNG or PDF. Split PDF pages horizontally into any number of parts online.",
+        header_title: "Split PDF into Tasks",
+        intro_desc: "Automatically detects task boundaries on PDF pages, lets you fine-tune cuts manually, link figures to tasks, and export each task as a separate PNG file or individual PDF pages.",
+        inst_title: "Instructions",
+        inst_items: [
+            "<b>Blue edge lines:</b> drag to crop margins (set global margins for all pages in the settings sidebar).",
+            "<b>Red cut lines:</b> <b>Double-click</b> to add a line; drag to move; <b>Alt (Option) + click</b> to delete.",
+            "<b>Exclude tasks:</b> <b>Alt (Option) + click</b> a task zone to exclude it from export (red hatch); <b>Alt + click</b> again to restore.",
+            "<b>Continue previous task:</b> hover over the first task (from page 2+) to merge it with the last task of the previous page. Click again to unlink.",
+            "<b>Green image masks:</b> hold <b>Shift + drag</b> to select a figure, then click a task to link it immediately. If you skip selecting a task (press <b>Esc</b> or click outside), the mask stays labeled <b>\"Eraser\"</b> and erases the area on export. <b>Click a mask</b> to link it to a task, add another task, or unlink by clicking a highlighted green zone. <b>Alt + click</b> to delete."
+        ],
+        select_file: "Select or drop a PDF file",
+        select_other_file: "Select another PDF file",
+        footer_local_b: "Local browser processing — your files are never uploaded to any server.",
+        footer_local_p: "Layouts and settings are saved locally on your device: resume working on a document later or automatically apply settings to new files from the same series.",
+        footer_stat_label: "Documents processed:",
+        footer_fb_btn: "Feedback or suggestion",
+        fb_modal_title: "Feedback",
+        fb_subject_label: "Subject",
+        fb_opt_idea: "Suggestion or idea",
+        fb_opt_bug: "Bug report",
+        fb_opt_other: "General feedback",
+        fb_msg_label: "Message",
+        fb_msg_ph: "Describe your suggestion or issue...",
+        fb_submit_btn: "Send",
+        fb_sending: "Sending...",
+        fb_sent_ok: "Thank you! Your message has been sent.",
+        fb_sent_err: "Failed to send. Please try again later.",
+        sb_settings: "Settings",
+        btn_reset: "Reset",
+        tip_reset: "Reset settings and layout to defaults (can be undone with Ctrl+Z).",
+        grp_margins: "Margin Cropping",
+        lbl_top: "Top:",
+        tip_top_margin: "Minimum top margin for all document pages (top blue line). Automatically trims running headers and titles.",
+        lbl_bottom: "Bottom:",
+        tip_bot_margin: "Minimum bottom margin for all document pages (bottom blue line). Automatically trims page numbers and footers.",
+        grp_detect: "Auto-detect Task Boundaries",
+        tip_detect_mode: "Method for detecting boundaries between tasks: by numbering in the text layer, by line indentation (good for scans), or by blank horizontal gaps.",
+        mode_numbers: "By numbers (text)",
+        mode_indent: "By indentation (scan)",
+        mode_strips: "By blank gaps",
+        lbl_gap: "Gap height:",
+        tip_gap: "Minimum height of a completely blank horizontal strip across the full page width where a cut line will be placed.",
+        lbl_format: "Format:",
+        tip_num_pat: "Task numbering pattern in the PDF text layer used to detect the start of a new task.",
+        pat_dot: "1. 2. 10. (with dot)",
+        pat_paren: "1) 2) 10) (with parenthesis)",
+        pat_word: "№ 1 / Задача 1 / Задание 1",
+        pat_subnum: "1.1. / 1.2) (multi-level)",
+        pat_any: "Any of the above",
+        lbl_shift: "Indent type:",
+        tip_indent: "Direction of the first-line indent relative to the main body text: right (first-line indent) or left (hanging number in the margin).",
+        ind_first: "First-line indent (right)",
+        ind_hang: "Hanging number (left)",
+        lbl_left_tol: "Left tolerance:",
+        tip_left_tol: "Search zone width from the left blue crop line. For \"By numbers\" and \"Hanging number\", searches inside this zone; for \"First-line indent\", body text starts inside the zone and task starts are detected just to the right.",
+        sb_export: "Export",
+        lbl_png_name: "PNG names:",
+        tip_png_name: "Naming rule for PNG files in the archive: by recognized task numbers from text (with _before and last suffixes for unrecognized ones) or sequential numbering.",
+        name_doc: "As in document",
+        name_seq: "Sequential (001, 002...)",
+        lbl_scale: "PNG scale:",
+        tip_scale: "Resolution and pixel density (DPI) when saving tasks as PNG images in the ZIP archive. Does not affect PDF export.",
+        btn_zip: "Download ZIP with PNG",
+        btn_pdf: "Download Split PDF",
+        page_label: "Page",
+        page_short: "P.",
+        merge_btn: "🔗 Continue previous task",
+        mask_eraser: "Eraser",
+        mask_pick: "Select a task...",
+        mask_choice: "Selected: ",
+        toast_link_mask: "Click a task to link (Esc to cancel)",
+        toast_toggle_mask: "Click a task to link/unlink (Esc to cancel)",
+        toast_reset_done: "Settings and layout have been reset.",
+        toast_restored: "Layout restored.",
+        toast_auto_applied: "Auto-layout applied",
+        toast_no_text: " (no text layer found)",
+        mode_lbl_numbers: "by numbers",
+        mode_lbl_indent: "by indentation",
+        mode_lbl_strips: "by blank gaps",
+        prog_read: "Reading file and text layer...",
+        prog_analyze: "Analyzing document: page",
+        prog_of: "of",
+        exp_pdf_prep: "Preparing PDF: 5%",
+        exp_pdf_proc: "Cropping and compressing PDF:",
+        exp_pdf_done: "Done! PDF saved successfully.",
+        exp_png_prep: "Preparing PNG: 5%",
+        exp_png_proc: "Rendering PNG and building ZIP:",
+        exp_png_done: "Done! ZIP with PNG saved successfully.",
+        hist_undone: "Undone",
+        hist_redone: "Redone",
+        hist_add_cut: "add cut line",
+        hist_del_cut: "delete cut line",
+        hist_move_cut: "move cut line",
+        hist_crop: "adjust crop margins",
+        hist_merge: "merge pages",
+        hist_unmerge: "unmerge pages",
+        hist_excl: "exclude task",
+        hist_incl: "restore task",
+        hist_add_mask: "add mask",
+        hist_del_mask: "delete mask",
+        hist_link_mask: "link mask to",
+        hist_unlink_mask: "unlink mask from",
+        hist_move_mask: "move mask",
+        hist_resize_mask: "resize mask",
+        hist_default: "layout action",
+        hist_top_margin: "change top margin",
+        hist_bot_margin: "change bottom margin",
+        hist_gap: "change gap height",
+        hist_left_tol: "change left tolerance",
+        hist_scale: "change PNG scale",
+        hist_detect_mode: "change auto-detect mode",
+        hist_num_pat: "change number format",
+        hist_indent_type: "change indent type",
+        hist_png_name: "change PNG naming mode",
+        hist_reset: "reset settings and layout"
+    }
+};
+
+function t(key) {
+    const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.ru;
+    return dict[key] !== undefined ? dict[key] : (TRANSLATIONS.ru[key] || key);
+}
+function applyLanguage(lang) {
+    currentLang = (lang === 'en') ? 'en' : 'ru';
+    document.documentElement.lang = currentLang;
+
+    const langSelect = document.getElementById('lang-select');
+    if (langSelect) langSelect.value = currentLang;
+
+    document.title = t('page_title');
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute('content', t('page_desc'));
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (key === 'select_file' && pagesData.length > 0) {
+            el.textContent = t('select_other_file');
+            return;
+        }
+        el.textContent = t(key);
+    });
+
+    document.querySelectorAll('[data-i18n-tip]').forEach(el => {
+        const key = el.dataset.i18nTip;
+        el.dataset.tip = t(key);
+    });
+
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        el.placeholder = t(el.dataset.i18nPh);
+    });
+
+    const instList = document.getElementById('instructions-list');
+    const items = TRANSLATIONS[currentLang]?.inst_items;
+    if (instList && Array.isArray(items)) {
+        instList.innerHTML = items.map(html => `<li>${html}</li>`).join('');
+    }
+
+    document.querySelectorAll('.page-wrapper').forEach((w, idx) => {
+        const titleEl = w.querySelector('.page-title');
+        if (titleEl) titleEl.textContent = `${t('page_label')} ${idx + 1}`;
+    });
+
+    document.querySelectorAll('.merge-btn').forEach(btn => {
+        btn.innerText = t('merge_btn');
+    });
+
+    if (pagesData.length > 0) refreshAllOverlays();
+    if (typeof loadDownloadStats === 'function') loadDownloadStats();
+}
+
+(function initLanguage() {
+    let saved = null;
+    try { saved = localStorage.getItem('slicpdf_lang'); } catch (e) {}
+    if (saved === 'ru' || saved === 'en') {
+        applyLanguage(saved);
+    } else {
+        const navLang = (navigator.language || navigator.userLanguage || 'ru').toLowerCase();
+        applyLanguage(navLang.startsWith('ru') ? 'ru' : 'en');
+    }
+    const langSelect = document.getElementById('lang-select');
+    if (langSelect) {
+        langSelect.addEventListener('change', (e) => {
+            const val = e.target.value;
+            try { localStorage.setItem('slicpdf_lang', val); } catch (err) {}
+            applyLanguage(val);
+        });
+    }
+})();
+
+// --- Счётчик обработанных документов (Abacus) ---
+const ABACUS_BASE = "https://" + "abacus." + "jasoncameron." + "dev/";
+const ABACUS_NS = "slicpdf_github_io_v1";
+const ABACUS_KEY = "downloads";
+
+async function loadDownloadStats() {
+    const statEl = document.getElementById('stat-downloads');
+    if (!statEl) return;
+    try {
+        const res = await fetch(`${ABACUS_BASE}get/${ABACUS_NS}/${ABACUS_KEY}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data.value === 'number') {
+            statEl.textContent = data.value.toLocaleString(currentLang === 'ru' ? 'ru-RU' : 'en-US');
+        }
+    } catch (e) {}
+}
+
+async function trackDocOnce() {
+    if (docCounted) return;
+    docCounted = true;
+    const statEl = document.getElementById('stat-downloads');
+    try {
+        const res = await fetch(`${ABACUS_BASE}hit/${ABACUS_NS}/${ABACUS_KEY}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (statEl && typeof data.value === 'number') {
+            statEl.textContent = data.value.toLocaleString(currentLang === 'ru' ? 'ru-RU' : 'en-US');
+        }
+    } catch (e) {}
+}
+
+loadDownloadStats();
+// --- Обработчик модального окна обратной связи (Web3Forms) ---
+(function initFeedbackModal() {
+    const backdrop = document.getElementById('fb-modal-backdrop');
+    const openBtn = document.getElementById('open-feedback-btn');
+    const closeBtn = document.getElementById('close-feedback-btn');
+    const form = document.getElementById('feedback-form');
+    const submitBtn = document.getElementById('fb-submit-btn');
+    if (!backdrop || !openBtn || !closeBtn || !form) return;
+
+    const closeModal = () => backdrop.classList.remove('open');
+    openBtn.addEventListener('click', () => backdrop.classList.add('open'));
+    closeBtn.addEventListener('click', closeModal);
+    backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeModal();
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = t('fb_sending');
+        }
+        try {
+            const formData = new FormData(form);
+            const endpoint = "https://" + "api." + "web3forms." + "com/" + "submit";
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                body: formData
+            });
+            const json = await res.json();
+            if (json.success) {
+                form.reset();
+                closeModal();
+                showToast(t('fb_sent_ok'), 'done', 3200);
+            } else {
+                showToast(t('fb_sent_err'), 'default', 3200);
+            }
+        } catch (err) {
+            showToast(t('fb_sent_err'), 'default', 3200);
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = t('fb_submit_btn');
+            }
+        }
+    });
+})();
+
+
+
 </script>
 </body>
 </html>
