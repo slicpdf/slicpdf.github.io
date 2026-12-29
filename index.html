@@ -1,0 +1,2777 @@
+
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Разрезать PDF на задачи в PNG и PDF онлайн</title>
+    <link rel="icon" href="pdf_favicon.svg" type="image/svg+xml">
+    <script>
+        const cdnBase = "https://" + "cdnjs." + "cloudflare." + "com/" + "ajax/" + "libs/";
+        ["pdf.js/3.4.120/pdf.min.js", "pdf-lib/1.17.1/pdf-lib.min.js", "jszip/3.10.1/jszip.min.js"].forEach(lib => {
+            const s = document.createElement('script');
+            s.src = cdnBase + lib;
+            document.head.appendChild(s);
+        });
+    </script>
+    <style>
+        html, body { height: 100%; margin: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f5f5f7; padding: 20px; color: #1d1d1f; box-sizing: border-box;
+        }
+        body.has-settings-sidebar { overflow: hidden; padding: 0; }
+        .container { max-width: 1000px; margin: 0 auto; text-align: center; }
+        body.has-settings-sidebar .container {
+            position: fixed; top: 0; left: 0; bottom: 0; right: 315px;
+            max-width: none; margin: 0; padding: 20px; overflow-y: auto; box-sizing: border-box;
+        }
+        body.has-settings-sidebar .container > * {
+            max-width: 1000px; margin-left: auto; margin-right: auto;
+        }
+        body.has-settings-sidebar #pages-container {
+            display: flex; flex-direction: column; align-items: center; width: 100%;
+        }
+        body.has-settings-sidebar .page-wrapper {
+            margin-left: auto; margin-right: auto; text-align: left;
+        }
+        body.has-settings-sidebar .container::-webkit-scrollbar,
+        .sb-body::-webkit-scrollbar { width: 6px; height: 6px; }
+        body.has-settings-sidebar .container::-webkit-scrollbar-track,
+        .sb-body::-webkit-scrollbar-track { background: transparent; }
+        body.has-settings-sidebar .container::-webkit-scrollbar-thumb,
+        .sb-body::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.18); border-radius: 3px;
+        }
+        body.has-settings-sidebar .container::-webkit-scrollbar-thumb:hover,
+        .sb-body::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.34); }
+        body.has-settings-sidebar .container, .sb-body {
+            scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.18) transparent;
+        }
+        .header {
+            position: relative;
+            background: white; padding: 20px; border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px;
+            text-align: center; border: 2px dashed transparent;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+        .local-privacy-badge {
+            position: absolute; top: 14px; right: 16px;
+            display: inline-flex; align-items: center; gap: 6px;
+            color: #5a6e65; font-size: 13px; font-weight: 500;
+            line-height: 1.2; cursor: help; user-select: none; opacity: 0.88;
+        }
+        .local-privacy-badge svg { flex-shrink: 0; }
+        .header.drag-over { border-color: #0071e3; background-color: #f0f8ff; }
+        .header.is-busy-drop { border-color: transparent !important; background-color: #ffffff !important; }
+        @keyframes tp-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .header-progress-box {
+            display: none; max-width: 420px; margin: 0 auto;
+            background: #eef6ff; border: 1px solid #b8daff; border-radius: 10px;
+            padding: 10px 14px; text-align: left; box-shadow: 0 2px 8px rgba(0,113,227,0.08);
+        }
+        .header-progress-box.active { display: block; }
+        .hp-row { font-size: 13px; font-weight: 600; color: #005bb5; margin-bottom: 7px; font-variant-numeric: tabular-nums; }
+        .hp-track {
+            width: 100%; height: 6px; background: rgba(0, 113, 227, 0.18);
+            border-radius: 99px; overflow: hidden;
+        }
+        .hp-fill {
+            height: 100%; width: 0%; border-radius: 99px;
+            background: linear-gradient(90deg, #0071e3 0%, #3898ff 50%, #0071e3 100%);
+            background-size: 200% 100%;
+            animation: tp-shimmer 1.6s linear infinite;
+            transition: width 0.18s ease-out;
+        }
+
+        .intro-box {
+            text-align: center; background: #f9f9fb; border: 1px solid #e5e5ea;
+            border-radius: 10px; padding: 16px 20px; margin: 14px auto 18px;
+            max-width: 780px; font-size: 14px; line-height: 1.5; color: #1d1d1f;
+        }
+        .intro-box p { margin: 0 0 14px; color: #3a3a3c; }
+        .intro-diagram { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+        .instructions-box {
+            display: none; text-align: left; background: #f9f9fb; border: 1px solid #e5e5ea;
+            border-radius: 8px; padding: 12px 18px; margin: 14px auto 18px;
+            max-width: 780px; font-size: 13.5px; line-height: 1.5;
+        }
+        .instructions-title { font-size: 15px; font-weight: 700; color: #1d1d1f; margin: 0 0 8px 0; }
+        .instructions-box ul { margin: 0; padding-left: 18px; }
+        .instructions-box li { margin-bottom: 4px; }
+        .file-input-label {
+            display: inline-block; background: #0071e3; color: white;
+            padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 500;
+        }
+        .file-input-label:hover { background: #0077ed; }
+        .file-input-label.is-loading {
+            display: none;
+        }
+
+        input[type="file"] { display: none; }
+        .settings-sidebar {
+            position: fixed; top: 0; right: 0; bottom: 0; width: 315px; height: 100vh;
+            background: #ffffff; border-left: 1px solid #e0e3e7;
+            box-shadow: -2px 0 12px rgba(0, 0, 0, 0.04);
+            z-index: 90; display: none; flex-direction: column; overflow: hidden;
+        }
+        .settings-sidebar.visible { display: flex; }
+        .sb-sticky-header {
+            flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+            background: #ffffff; padding: 18px 16px 10px; z-index: 2;
+        }
+        .sb-section-banner {
+            display: flex; align-items: center; justify-content: space-between;
+            background: #ffffff; padding: 18px 16px 6px;
+            border-top: 1px solid #eceff3; margin-top: 6px;
+        }
+        .sb-title {
+            font-size: 20px; font-weight: 700; letter-spacing: -0.02em;
+            color: #1f1f1f; margin: 0;
+        }
+        .sb-header-reset-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: transparent; border: none; outline: none;
+            padding: 6px 10px; margin: -6px -8px -6px 0; border-radius: 8px;
+            color: #0071e3; font-size: 13.5px; font-weight: 600;
+            cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .sb-header-reset-btn:hover { background: #eef6ff; color: #005bb5; }
+        .sb-header-reset-btn:active { background: #dfe9fd; }
+        .sb-header-reset-btn svg { flex-shrink: 0; }
+        #app-toast {
+            position: fixed; bottom: 24px; left: 50%;
+            transform: translate(-50%, 16px);
+            min-width: 240px; max-width: 440px;
+            padding: 11px 18px; border-radius: 12px;
+            background: rgba(0, 91, 181, 0.95);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            color: #ffffff; font-size: 13.5px; font-weight: 500; line-height: 1.4;
+            text-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+            z-index: 9999; opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.22s, background-color 0.2s ease;
+        }
+        body.has-settings-sidebar #app-toast { left: calc((100vw - 315px) / 2); }
+        #app-toast.visible {
+            opacity: 1; visibility: visible; transform: translate(-50%, 0);
+            transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s, background-color 0.2s ease;
+        }
+        #app-toast.is-busy { text-align: left; min-width: 280px; font-variant-numeric: tabular-nums; }
+        #app-toast.is-done { background: rgba(28, 126, 52, 0.95); }
+        #app-toast .hp-track { margin-top: 8px; background: rgba(255, 255, 255, 0.25); }
+        #app-toast .hp-fill { background: #ffffff; animation: none; }
+
+        .sb-body {
+            flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+            padding: 4px 0 28px; display: flex; flex-direction: column;
+        }
+        .sb-group { display: block; padding: 10px 16px 14px; margin: 0; }
+        .sb-group > * + * { margin-top: 10px; }
+        .sb-group-title {
+            font-size: 14px; font-weight: 600; text-transform: none;
+            letter-spacing: -0.01em; color: #1f1f1f; margin: 0 0 10px 0;
+        }
+        .mode-panel { display: none; padding: 0; }
+        .mode-panel.active { display: block; }
+        .mode-panel > * + * { margin-top: 10px; }
+        .sb-control {
+            display: flex; flex-direction: row; align-items: center;
+            justify-content: space-between; gap: 8px; width: 100%;
+            font-size: 13.5px; color: #1f1f1f;
+        }
+        .sb-control[data-tip] { cursor: help; }
+        .sb-control.locked { color: #86868b; }
+        .sb-control > label {
+            flex: 0 0 auto; font-size: 13px; font-weight: 400; line-height: 1.3;
+            text-align: left; white-space: nowrap; margin: 0;
+        }
+        .sb-control input[type="range"] {
+            flex: 1 1 auto; width: 100%; min-width: 55px; margin: 0; cursor: pointer;
+        }
+        .sb-control input[type="range"]:disabled { cursor: not-allowed; opacity: 0.5; }
+        .sb-control .val-label {
+            flex: 0 0 auto; text-align: right; font-weight: 600; font-size: 12.5px;
+            color: #0071e3; min-width: 40px; white-space: nowrap;
+        }
+        .sb-control.locked .val-label { color: #86868b; }
+        #scale-value { min-width: 82px; }
+        .sb-control select {
+            flex: 1 1 auto; width: 100%; min-width: 0; padding: 8px 10px;
+            border-radius: 8px; border: 1px solid #dadce0; background: #ffffff;
+            font-size: 13.5px; font-weight: 500; color: #1f1f1f; box-sizing: border-box;
+            cursor: pointer; transition: border-color 0.15s ease;
+        }
+        .sb-control select:hover:not(:disabled) { border-color: #bdc1c6; }
+        .sb-control select:focus { outline: none; border-color: #0071e3; }
+        .sb-control select:disabled { cursor: not-allowed; opacity: 0.5; background: #f2f2f7; }
+        .sb-export-body { padding-top: 6px; }
+        .sb-export-btns { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
+        .btn-save, .btn-zip {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%; padding: 10px 14px; font-size: 13.5px; font-weight: 600;
+            border-radius: 8px; box-sizing: border-box; text-align: center;
+            cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .btn-zip { background: #0071e3; color: #ffffff; border: 1px solid #0071e3; }
+        .btn-zip:hover { background: #0077ed; border-color: #0077ed; }
+        .btn-save { background: #ffffff; color: #0071e3; border: 1px solid #0071e3; }
+        .btn-save:hover { background: #eef6ff; }
+
+
+
+
+        .page-wrapper {
+            background: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 20px; margin-bottom: 30px; display: inline-block;
+        }
+        .page-title { font-size: 18px; font-weight: 600; margin-bottom: 15px; }
+        .workspace { position: relative; display: inline-block; user-select: none; }
+        canvas { display: block; border: 1px solid #d2d2d7; }
+
+        .cut-line {
+            position: absolute; left: 0; right: 0; height: 8px; margin-top: -4px;
+            background: transparent; cursor: ns-resize; z-index: 10;
+        }
+        .cut-line::after {
+            content: ''; position: absolute; left: 0; right: 0; top: 50%; margin-top: -1px;
+            border-top: 2px dashed #ff3b30;
+        }
+        .crop-bound-x {
+            position: absolute; top: 0; bottom: 0; width: 8px; margin-left: -4px;
+            background: transparent; cursor: ew-resize; z-index: 20;
+        }
+        .crop-bound-x::after {
+            content: ''; position: absolute; top: 0; bottom: 0; left: 50%; margin-left: -1px;
+            border-left: 2px dashed #0071e3;
+        }
+        .crop-bound-y {
+            position: absolute; left: 0; right: 0; height: 8px; margin-top: -4px;
+            background: transparent; cursor: ns-resize; z-index: 20;
+        }
+        .crop-bound-y::after {
+            content: ''; position: absolute; left: 0; right: 0; top: 50%; margin-top: -1px;
+            border-top: 2px dashed #0071e3;
+        }
+        .crop-bound-y.merged::after { border-top-color: #0071e3; }
+        .merge-btn {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(3px);
+            color: #0071e3; border: 1px solid rgba(0, 113, 227, 0.65);
+            border-radius: 8px; padding: 5px 11px; font-size: 12px; font-weight: 600;
+            cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.1); z-index: 30;
+            white-space: nowrap; opacity: 0; visibility: hidden;
+            transform: translateY(-100%);
+            transition: opacity 0.2s ease 0.4s, visibility 0s linear 0.6s, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .merge-btn.visible, .merge-btn.merged, .merge-btn:hover {
+            opacity: 1; visibility: visible;
+            transition: opacity 0.12s ease 0s, visibility 0s linear 0s, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .merge-btn:hover { background: #eef6ff; border-color: #0071e3; }
+        .merge-btn.merged { background: rgba(0, 113, 227, 0.72); color: #ffffff; border: 1px solid rgba(0, 113, 227, 0.85); }
+        .merge-btn.merged:hover { background: #0077ed; border-color: #0077ed; }
+        .task-zone-excluded {
+            position: absolute; pointer-events: none; z-index: 3;
+            background: repeating-linear-gradient(
+                -45deg,
+                rgba(255, 59, 48, 0.14),
+                rgba(255, 59, 48, 0.14) 8px,
+                rgba(255, 59, 48, 0.24) 8px,
+                rgba(255, 59, 48, 0.24) 16px
+            );
+            border: 1.5px solid rgba(255, 59, 48, 0.65);
+            box-sizing: border-box;
+        }
+        .img-mask {
+            position: absolute; border: 2px solid #34c759;
+            background: rgba(52, 199, 89, 0.18); box-sizing: border-box;
+            z-index: 12; cursor: move;
+        }
+        .img-mask.pending { border: 2px dashed #ff9500; background: rgba(255, 149, 0, 0.28); }
+        .mask-handle { position: absolute; z-index: 14; }
+        .mask-handle.n { top: -4px; left: 4px; right: 4px; height: 8px; cursor: ns-resize; }
+        .mask-handle.s { bottom: -4px; left: 4px; right: 4px; height: 8px; cursor: ns-resize; }
+        .mask-handle.w { left: -4px; top: 4px; bottom: 4px; width: 8px; cursor: ew-resize; }
+        .mask-handle.e { right: -4px; top: 4px; bottom: 4px; width: 8px; cursor: ew-resize; }
+        .task-zone-hover {
+            position: absolute; pointer-events: none; z-index: 5;
+            background: rgba(255, 149, 0, 0.16); border: 2px dashed #ff9500;
+            box-sizing: border-box;
+        }
+        .task-zone-linked {
+            position: absolute; pointer-events: none; z-index: 4;
+            background: rgba(52, 199, 89, 0.22); border: 2px solid #34c759;
+            box-sizing: border-box;
+        }
+        .mask-badge {
+            position: absolute; top: 0; left: 0; background: #34c759; color: white;
+            font-size: 11px; font-weight: bold; padding: 2px 6px;
+            pointer-events: none;
+        }
+        .img-mask.is-eraser .mask-badge {
+            top: -2px; left: -2px;
+            min-width: calc(100% + 4px); min-height: calc(100% + 4px);
+            width: max-content; height: max-content; box-sizing: border-box;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(52, 199, 89, 0.85);
+            font-size: 12px; letter-spacing: 0.02em; text-align: center;
+            white-space: nowrap; padding: 2px 6px;
+        }
+        .img-mask.pending .mask-badge { background: #ff9500; }
+        .img-mask:not(.pending):hover .mask-badge { opacity: 0; }
+        .val-label { font-variant-numeric: tabular-nums; }
+        #sb-floating-tip {
+            position: fixed; max-width: 260px;
+            background: rgba(29, 29, 31, 0.95); backdrop-filter: blur(4px);
+            color: #ffffff; font-size: 12px; line-height: 1.4;
+            padding: 8px 11px; border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+            pointer-events: none; opacity: 0; visibility: hidden;
+            z-index: 9999; transition: opacity 0.15s ease;
+        }
+        #sb-floating-tip.visible { opacity: 1; visibility: visible; }
+
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <div class="header" id="drop-zone">
+        <div class="local-privacy-badge" data-tip="Программа работает офлайн после загрузки страницы. Настройки и разметка PDF сохраняются локально в браузере, что позволяет вернуться к редактированию ранее выбранного документа, а также автоматически применяются к новым файлам из той же серии (по первому слову в имени).">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2.5"/>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                <circle cx="12" cy="16" r="1" fill="currentColor"/>
+            </svg>
+            <span>На вашем устройстве</span>
+        </div>
+        <h2>Разрезать PDF на задачи</h2>
+        <div id="intro-description-box" class="intro-box">
+            <p>Инструмент автоматически находит границы заданий на страницах PDF, позволяет вручную уточнить разрезы, привязать рисунки и выгрузить каждую задачу отдельным файлом PNG или отдельными страницами PDF.</p>
+            <svg class="intro-diagram" width="356" height="180" viewBox="0 0 356 180" id="intro-svg-diagram">
+                <rect x="16" y="16" width="126" height="148" rx="8" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.5"/>
+                <rect x="26" y="26" width="106" height="122" rx="4" fill="none" stroke="#0071e3" stroke-width="1.3" stroke-dasharray="4 3"/>
+                <rect x="34" y="34" width="14" height="8" rx="2" fill="#0071e3" opacity="0.8"/>
+                <rect x="52" y="35" width="68" height="6" rx="2" fill="#c7c7cc"/>
+                <rect x="34" y="46" width="82" height="5" rx="2" fill="#e5e5ea"/>
+                <rect x="34" y="55" width="60" height="5" rx="2" fill="#e5e5ea"/>
+                <line x1="21" y1="67" x2="137" y2="67" stroke="#ff3b30" stroke-width="1.8" stroke-dasharray="4 3"/>
+                <rect x="34" y="75" width="14" height="8" rx="2" fill="#0071e3" opacity="0.8"/>
+                <rect x="52" y="76" width="38" height="6" rx="2" fill="#c7c7cc"/>
+                <rect x="34" y="87" width="52" height="5" rx="2" fill="#e5e5ea"/>
+                <rect x="34" y="96" width="44" height="5" rx="2" fill="#e5e5ea"/>
+                <line x1="21" y1="106" x2="137" y2="106" stroke="#ff3b30" stroke-width="1.8" stroke-dasharray="4 3"/>
+                <rect x="34" y="114" width="14" height="8" rx="2" fill="#0071e3" opacity="0.8"/>
+                <rect x="52" y="115" width="36" height="6" rx="2" fill="#c7c7cc"/>
+                <rect x="34" y="126" width="86" height="5" rx="2" fill="#e5e5ea"/>
+                <rect x="34" y="135" width="74" height="5" rx="2" fill="#e5e5ea"/>
+                <rect x="94" y="74" width="30" height="42" rx="3" fill="rgba(52,199,89,0.18)" stroke="#34c759" stroke-width="1.4"/>
+                <circle cx="116" cy="83" r="3" fill="#34c759" opacity="0.85"/>
+                <path d="M97 111 L105 95 L112 104 L117 98 L121 111 Z" fill="#34c759" opacity="0.65"/>
+                <path d="M166 90 L212 90 M204 82 L213 90 L204 98" fill="none" stroke="#86868b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <g transform="translate(231, 14)">
+                    <rect x="0" y="0" width="106" height="42" rx="6" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.4"/>
+                    <rect x="8" y="8" width="14" height="8" rx="2" fill="#0071e3" opacity="0.8"/>
+                    <rect x="26" y="9" width="68" height="6" rx="2" fill="#c7c7cc"/>
+                    <rect x="8" y="20" width="82" height="5" rx="2" fill="#e5e5ea"/>
+                    <rect x="8" y="29" width="60" height="5" rx="2" fill="#e5e5ea"/>
+                </g>
+                <g transform="translate(231, 64)">
+                    <rect x="0" y="0" width="106" height="56" rx="6" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.4"/>
+                    <rect x="8" y="8" width="14" height="8" rx="2" fill="#0071e3" opacity="0.8"/>
+                    <rect x="26" y="9" width="38" height="6" rx="2" fill="#c7c7cc"/>
+                    <rect x="8" y="20" width="52" height="5" rx="2" fill="#e5e5ea"/>
+                    <rect x="8" y="29" width="44" height="5" rx="2" fill="#e5e5ea"/>
+                    <rect x="68" y="7" width="30" height="42" rx="3" fill="#ffffff" stroke="#c7c7cc" stroke-width="1"/>
+                    <circle cx="90" cy="16" r="3" fill="#aeaeb2"/>
+                    <path d="M71 44 L79 28 L86 37 L91 31 L95 44 Z" fill="#c7c7cc"/>
+                </g>
+                <g transform="translate(231, 128)">
+                    <rect x="0" y="0" width="106" height="42" rx="6" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.4"/>
+                    <rect x="8" y="8" width="14" height="8" rx="2" fill="#0071e3" opacity="0.8"/>
+                    <rect x="26" y="9" width="36" height="6" rx="2" fill="#c7c7cc"/>
+                    <rect x="8" y="20" width="86" height="5" rx="2" fill="#e5e5ea"/>
+                    <rect x="8" y="29" width="74" height="5" rx="2" fill="#e5e5ea"/>
+                </g>
+            </svg>
+        </div>
+        <div id="instructions-box" class="instructions-box">
+            <div class="instructions-title">Инструкция</div>
+            <ul>
+                <li><b>Синие линии по краям:</b> перетаскивайте для обрезки полей (в настройках можно установить значения полей для всех страниц).</li>
+                <li><b>Красные линии разреза:</b> <b>Двойной клик</b> — добавить линию; перетаскивание — сдвинуть; <b>Alt (Option) + клик</b> — удалить.</li>
+                <li><b>Исключение задач:</b> <b>Alt (Option) + клик</b> по области задачи — исключить из экспорта (красная штриховка); повторный <b>Alt + клик</b> — вернуть.</li>
+                <li><b>Продолжение предыдущей задачи:</b> Наведите курсор на первую задачу (со 2-й стр.), чтобы приклеить её к последней задаче предыдущей страницы. Повторное нажатие отменяет привязку.</li>
+                <li><b>Зелёные маски картинок:</b> зажмите <b>Shift + тяните мышью</b>, чтобы выделить рисунок, затем кликните по задаче — маска сразу привяжется. Если не выбирать задачу (нажать <b>Esc</b> или кликнуть мимо), маска останется с пометкой <b>«Ластик»</b> и сотрёт выделенную область при экспорте. <b>Кликните по маске</b>, чтобы привязать её к задаче, добавить ещё одну задачу или снять привязку кликом по подсвеченной зелёной области. <b>Alt + клик</b> — удалить маску.</li>
+            </ul>
+        </div>
+        <label class="file-input-label" id="file-input-label">
+            <span id="file-btn-text">Выбрать или перетащить файл PDF</span>
+            <input type="file" id="pdf-file" accept="application/pdf">
+        </label>
+        <div id="header-progress" class="header-progress-box">
+            <div id="header-progress-text" class="hp-row">Подготовка...</div>
+            <div class="hp-track"><div id="header-progress-fill" class="hp-fill"></div></div>
+        </div>
+    </div>
+    <div id="pages-container"></div>
+</div>
+<aside id="settings-sidebar" class="settings-sidebar">
+    <div class="sb-sticky-header">
+        <h3 class="sb-title">Настройки</h3>
+        <button type="button" id="reset-btn" class="sb-header-reset-btn" data-tip="Вернуть настройки и разметку к заводским значениям (можно отменить через Ctrl+Z).">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+            </svg>
+            <span>Сброс</span>
+        </button>
+    </div>
+    <div id="sb-body" class="sb-body">
+        <div class="sb-group">
+            <div class="sb-group-title">Обрезка полей</div>
+            <div class="sb-control lockable-control" data-tip="Минимальный отступ от верхнего края для всех страниц документа (верхняя синяя линия). Позволяет автоматически отсекать верхние колонтитулы и заголовки.">
+                <label for="top-margin-slider">Сверху:</label>
+                <input type="range" id="top-margin-slider" min="6" max="250" value="6">
+                <span id="top-margin-value" class="val-label">6 px</span>
+            </div>
+            <div class="sb-control lockable-control" data-tip="Минимальный отступ от нижнего края для всех страниц документа (нижняя синяя линия). Позволяет автоматически отсекать номера страниц и нижние колонтитулы.">
+                <label for="bottom-margin-slider">Снизу:</label>
+                <input type="range" id="bottom-margin-slider" min="6" max="250" value="6">
+                <span id="bottom-margin-value" class="val-label">6 px</span>
+            </div>
+        </div>
+        <div class="sb-group">
+            <div class="sb-group-title">Автоопределение границ задач</div>
+            <div class="sb-control lockable-control" data-tip="Способ автоматического поиска границ между задачами: по номерам в текстовом слое, по красной строке (подходит для сканов) или по пустым промежуткам между блоками.">
+                <select id="detect-mode">
+                    <option value="numbers" id="opt-numbers">По номерам (текст)</option>
+                    <option value="indent">По отступам (скан)</option>
+                    <option value="strips">По пустым промежуткам</option>
+                </select>
+            </div>
+            <div id="panel-strips" class="mode-panel">
+                <div class="sb-control lockable-control" data-tip="Минимальная высота полностью пустого горизонтального промежутка по всей ширине страницы, по центру которого будет поставлен разрез.">
+                    <label for="gap-slider">Толщина разрыва:</label>
+                    <input type="range" id="gap-slider" min="4" max="60" value="15">
+                    <span id="gap-value" class="val-label">15 px</span>
+                </div>
+            </div>
+            <div id="panel-numbers" class="mode-panel">
+                <div class="sb-control lockable-control" data-tip="Шаблон нумерации задач в текстовом слое PDF, по которому программа определяет начало нового задания.">
+                    <label for="num-pattern">Формат:</label>
+                    <select id="num-pattern">
+                        <option value="dot">1. 2. 10. (с точкой)</option>
+                        <option value="paren">1) 2) 10) (со скобкой)</option>
+                        <option value="word">№ 1 / Задача 1 / Задание 1</option>
+                        <option value="subnum">1.1. / 1.2) (многоуровневый)</option>
+                        <option value="any">Любой из перечисленных</option>
+                    </select>
+                </div>
+            </div>
+            <div id="panel-indent" class="mode-panel">
+                <div class="sb-control lockable-control" data-tip="Направление отступа первой строки задачи относительно основного текста: вправо (красная строка) или влево (висячий номер на полях).">
+                    <label for="indent-type">Тип сдвига:</label>
+                    <select id="indent-type">
+                        <option value="first-line">Красная строка (вправо)</option>
+                        <option value="hanging">Висячий номер (влево)</option>
+                    </select>
+                </div>
+            </div>
+            <div id="shared-left-tol-control" class="sb-control lockable-control" data-tip="Ширина зоны поиска от левой синей границы обрезки. Для режимов «По номерам» и «Висячий номер» ищет номера внутри этой зоны; для «Красной строки» основной текст начинается внутри зоны, а номера ищутся сразу правее неё.">
+                <label for="num-left-slider">Допуск слева:</label>
+                <input type="range" id="num-left-slider" min="10" max="100" value="40">
+                <span id="num-left-value" class="val-label">40 px</span>
+            </div>
+        </div>
+        <div class="sb-section-banner">
+            <h3 class="sb-title">Экспорт</h3>
+        </div>
+        <div class="sb-group sb-export-body">
+            <div class="sb-control" data-tip="Правило формирования имён файлов PNG в архиве: по номерам задач из текста (с пометками _before и last для нераспознанных) или сквозная нумерация по порядку.">
+                <label for="png-naming-mode">Имена PNG:</label>
+                <select id="png-naming-mode">
+                    <option value="doc" id="opt-naming-doc">Как в документе</option>
+                    <option value="seq">С начала (001, 002...)</option>
+                </select>
+            </div>
+            <div id="scale-control" class="sb-control" data-tip="Разрешение и плотность пикселей (DPI) при сохранении задач в PNG-картинки внутри ZIP-архива. Не влияет на экспорт в PDF.">
+                <label for="scale-slider">Масштаб PNG:</label>
+                <input type="range" id="scale-slider" min="1.5" max="6.0" step="0.1" value="4.0">
+                <span id="scale-value" class="val-label">4.0× (288 DPI)</span>
+            </div>
+            <div class="sb-export-btns">
+                <button id="save-zip-btn" class="btn-zip">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Скачать ZIP с PNG</span>
+                </button>
+                <button id="save-btn" class="btn-save">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Скачать разрезанный PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</aside>
+<div id="sb-floating-tip"></div>
+<div id="app-toast"></div>
+<script>
+    const svgEl = document.getElementById('intro-svg-diagram');
+    if (svgEl) svgEl.setAttribute('xmlns', 'http://' + 'www.' + 'w3.' + 'org/' + '2000/' + 'svg');
+    function checkLibs() {
+        if (typeof pdfjsLib !== 'undefined' && typeof PDFLib !== 'undefined' && typeof JSZip !== 'undefined') {
+            const workerUrl = "https://" + "cdnjs." + "cloudflare." + "com/" + "ajax/" + "libs/" + "pdf.js/3.4.120/pdf.worker.min.js";
+            pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+            fetch(workerUrl, { mode: 'cors', cache: 'force-cache' }).then(r => r.text()).catch(() => {});
+        } else {
+            setTimeout(checkLibs, 100);
+        }
+    }
+    setTimeout(checkLibs, 100);
+
+
+    let currentPdfBytes = null;
+    let activeViewerPdf = null;
+    let pageVisibilityObserver = null;
+    let originalFileName = "output_tasks";
+    let currentStorageKey = null;
+    let currentProfileKey = null;
+    let pagesData = []; 
+    let pageAnalysisCache = []; 
+    let pendingMask = null;
+    let isManualEdited = false;
+    let isPdfLoading = false;
+    let toastTimer = null;
+    let undoStack = []; 
+    let redoStack = []; 
+    const MAX_UNDO_STEPS = 50;
+
+    const DEFAULT_WHITE_STRIP = 15;
+    const DEFAULT_PNG_SCALE = 4.0;
+    const DEFAULT_TOP_MARGIN = 6;
+    const DEFAULT_BOTTOM_MARGIN = 6;
+
+    let currentDetectMode = 'numbers';
+    let currentTopMargin = DEFAULT_TOP_MARGIN;
+    let currentBottomMargin = DEFAULT_BOTTOM_MARGIN;
+    let currentWhiteStrip = DEFAULT_WHITE_STRIP;
+    let currentPngScale = DEFAULT_PNG_SCALE;
+    let currentPngNamingMode = 'doc';
+    let currentNumPattern = 'dot';
+    let currentNumLeftTol = 40;
+    let currentIndentMode = 'first-line';
+
+    const DB_NAME = "PdfSplitterLayoutsDB";
+    const STORE_NAME = "layouts";
+
+    const settingsSidebar = document.getElementById('settings-sidebar');
+    const detectModeSelect = document.getElementById('detect-mode');
+    const optNumbers = document.getElementById('opt-numbers');
+    const panelStrips = document.getElementById('panel-strips');
+    const panelNumbers = document.getElementById('panel-numbers');
+    const panelIndent = document.getElementById('panel-indent');
+
+    const topMarginSlider = document.getElementById('top-margin-slider');
+    const topMarginValue = document.getElementById('top-margin-value');
+    const bottomMarginSlider = document.getElementById('bottom-margin-slider');
+    const bottomMarginValue = document.getElementById('bottom-margin-value');
+
+    const gapSlider = document.getElementById('gap-slider');
+    const gapValue = document.getElementById('gap-value');
+    const numPatternSelect = document.getElementById('num-pattern');
+    const numLeftSlider = document.getElementById('num-left-slider');
+    const numLeftValue = document.getElementById('num-left-value');
+    const sharedLeftTolControl = document.getElementById('shared-left-tol-control');
+    const indentTypeSelect = document.getElementById('indent-type');
+
+    const pngNamingSelect = document.getElementById('png-naming-mode');
+    const optNamingDoc = document.getElementById('opt-naming-doc');
+    const scaleSlider = document.getElementById('scale-slider');
+    const scaleValue = document.getElementById('scale-value');
+
+    function extractPrefixWord(fileName) {
+        const base = fileName.replace(/\.[^/.]+$/, "").trim();
+        const match = base.match(/^[\p{L}\p{N}]+/u);
+        return (match ? match[0] : base).toLowerCase() || 'default';
+    }
+
+    function getProfileKey(fileName) { return `pdf_profile_${extractPrefixWord(fileName)}`; }
+
+
+    function setSliderLocked(locked) {
+        isManualEdited = locked;
+        document.querySelectorAll('.lockable-control').forEach(box => {
+            box.classList.toggle('locked', locked);
+            box.querySelectorAll('input, select, button').forEach(el => { el.disabled = locked; });
+        });
+    }
+
+    function setUploadLocked(locked) {
+        isPdfLoading = locked;
+        const input = document.getElementById('pdf-file');
+        const label = document.getElementById('file-input-label');
+        const dz = document.getElementById('drop-zone');
+        if (input) input.disabled = locked;
+        if (label) label.classList.toggle('is-loading', locked);
+        if (dz) dz.classList.toggle('is-busy-drop', locked);
+    }
+
+    function showHeaderProgress(text, pct) {
+        const box = document.getElementById('header-progress');
+        if (!box) return;
+        box.classList.add('active');
+        document.getElementById('header-progress-text').textContent = text;
+        document.getElementById('header-progress-fill').style.width = Math.max(3, Math.min(100, pct)) + '%';
+        setUploadLocked(true);
+    }
+
+    function hideHeaderProgress() {
+        const box = document.getElementById('header-progress');
+        if (box) box.classList.remove('active');
+        setUploadLocked(false);
+    }
+
+    function showToast(text, type = 'default', duration = 2800) {
+        const el = document.getElementById('app-toast');
+        if (!el || !text) return;
+        clearTimeout(toastTimer);
+        el.classList.remove('is-busy', 'is-done');
+        if (type === 'done') el.classList.add('is-done');
+        el.textContent = text;
+        el.classList.add('visible');
+        if (duration > 0) {
+            toastTimer = setTimeout(() => el.classList.remove('visible'), duration);
+        }
+    }
+
+    function hideToast() {
+        const el = document.getElementById('app-toast');
+        if (!el) return;
+        clearTimeout(toastTimer);
+        el.classList.remove('visible');
+    }
+
+    function showExportToast(text, pct, done = false) {
+        const el = document.getElementById('app-toast');
+        if (!el) return;
+        clearTimeout(toastTimer);
+        el.classList.toggle('is-busy', !done);
+        el.classList.toggle('is-done', done);
+        el.classList.add('visible');
+        if (done) {
+            el.textContent = text;
+            toastTimer = setTimeout(() => el.classList.remove('visible', 'is-done'), 2600);
+            return;
+        }
+        const safePct = Math.max(3, Math.min(100, pct));
+        el.innerHTML = `<div>${text}</div><div class="hp-track"><div class="hp-fill" style="width:${safePct}%"></div></div>`;
+    }
+
+    (function initFloatingTooltips() {
+        const tipBox = document.getElementById('sb-floating-tip');
+        const sbBody = document.getElementById('sb-body');
+        let timer = null;
+        document.querySelectorAll('[data-tip]').forEach(el => {
+            const text = el.dataset.tip;
+            el.addEventListener('mouseenter', () => {
+                clearTimeout(timer);
+                timer = setTimeout(() => {
+                    tipBox.textContent = text;
+                    tipBox.classList.add('visible');
+                    const rect = el.getBoundingClientRect();
+                    const tipRect = tipBox.getBoundingClientRect();
+                    if (el.closest('.settings-sidebar') && !el.classList.contains('sb-header-reset-btn')) {
+                        tipBox.style.top = Math.max(8, Math.min(window.innerHeight - tipRect.height - 8, rect.top + (rect.height - tipRect.height) / 2)) + 'px';
+                        tipBox.style.left = Math.max(8, rect.left - tipRect.width - 10) + 'px';
+                    } else {
+                        tipBox.style.top = Math.min(window.innerHeight - tipRect.height - 8, rect.bottom + 8) + 'px';
+                        tipBox.style.left = Math.max(8, Math.min(window.innerWidth - tipRect.width - 8, rect.right - tipRect.width)) + 'px';
+                    }
+                }, 600);
+            });
+            const hide = () => { clearTimeout(timer); tipBox.classList.remove('visible'); };
+            el.addEventListener('mouseleave', hide);
+            el.addEventListener('mousedown', hide);
+        });
+        if (sbBody) sbBody.addEventListener('scroll', () => tipBox.classList.remove('visible'), { passive: true });
+    })();
+
+
+
+    function updateDetectModeUI(mode) {
+        currentDetectMode = mode;
+        detectModeSelect.value = mode;
+        panelStrips.classList.toggle('active', mode === 'strips');
+        panelNumbers.classList.toggle('active', mode === 'numbers');
+        panelIndent.classList.toggle('active', mode === 'indent');
+        if (sharedLeftTolControl) {
+            sharedLeftTolControl.style.display = (mode === 'strips') ? 'none' : 'flex';
+        }
+    }
+
+
+    function updateTopMarginUI(val) {
+        currentTopMargin = val;
+        topMarginSlider.value = val;
+        topMarginValue.innerText = val + " px";
+    }
+
+    function updateBottomMarginUI(val) {
+        currentBottomMargin = val;
+        bottomMarginSlider.value = val;
+        bottomMarginValue.innerText = val + " px";
+    }
+
+    function updateSliderUI(val) {
+        currentWhiteStrip = val;
+        gapSlider.value = val;
+        gapValue.innerText = val + " px";
+    }
+
+    function updateNumLeftUI(val) {
+        currentNumLeftTol = val;
+        numLeftSlider.value = val;
+        numLeftValue.innerText = val + " px";
+    }
+
+    function updatePngNamingUI(val) {
+        currentPngNamingMode = val;
+        pngNamingSelect.value = val;
+    }
+
+    function updateScaleUI(val) {
+        currentPngScale = val;
+        scaleSlider.value = val;
+        const dpi = Math.round(val * 72);
+        scaleValue.innerText = `${val.toFixed(1)}× (${dpi} DPI)`;
+    }
+
+    function markManualEdit() { if (!isManualEdited) setSliderLocked(true); }
+
+    function formatTaskDisplayNum(pIdx, tIdx) {
+        const p = pagesData[pIdx]; 
+        if (!p) return `[№${tIdx + 1}]`;
+        const segs = getPageSegments(p);
+        if (tIdx >= 0 && tIdx < segs.length - 1) {
+            const minX = Math.min(p.left, p.right);
+            const maxX = Math.max(p.left, p.right);
+            const detected = detectTaskNumberLabel(pIdx, segs[tIdx], segs[tIdx + 1], minX, maxX); 
+            if (detected) return `№${detected}`;
+        }
+        return `[№${tIdx + 1}]`;
+    }
+
+    function describeHistoryDiff(beforePages, afterPages) {
+        for (let i = 0; i < afterPages.length; i++) {
+            const b = beforePages[i], a = afterPages[i]; 
+            if (!b || !a || JSON.stringify(b) === JSON.stringify(a)) continue;
+            const pg = `Стр.${i + 1}`;
+
+            if (a.lines.length > b.lines.length) return `добавление линии разреза (${pg})`;
+            if (a.lines.length < b.lines.length) return `удаление линии разреза (${pg})`;
+            if (JSON.stringify(a.lines) !== JSON.stringify(b.lines)) return `перемещение линии разреза (${pg})`;
+            if (b.left !== a.left || b.right !== a.right || b.top !== a.top || b.bottom !== a.bottom) {
+                return `изменение границ обрезки (${pg})`;
+            }
+            if (b.mergeWithPrev !== a.mergeWithPrev) {
+                return a.mergeWithPrev ? `объединение страниц (${pg})` : `разъединение страниц (${pg})`;
+            }
+            if ((a.excludedCenters?.length || 0) !== (b.excludedCenters?.length || 0)) {
+                return (a.excludedCenters?.length || 0) > (b.excludedCenters?.length || 0)
+                    ? `исключение задачи (${pg})` : `возврат задачи (${pg})`;
+            }
+            if (a.masks.length > b.masks.length) return `добавление маски (${pg})`;
+            if (a.masks.length < b.masks.length) return `удаление маски (${pg})`;
+
+            for (let m = 0; m < a.masks.length; m++) {
+                const bm = b.masks[m], am = a.masks[m]; 
+                if (JSON.stringify(bm.targets) !== JSON.stringify(am.targets)) {
+                    const addedT = (am.targets || []).find(t => !(bm.targets || []).some(bt => bt.page === t.page && bt.taskIdx === t.taskIdx));
+                    const remT = (bm.targets || []).find(t => !(am.targets || []).some(at => at.page === t.page && at.taskIdx === t.taskIdx));
+                    const t = addedT || remT;
+                    const tLabel = t ? `Стр.${t.page + 1} ${formatTaskDisplayNum(t.page, t.taskIdx)}` : pg;
+                    return addedT ? `привязка маски к ${tLabel}` : `снятие привязки от ${tLabel}`;
+                }
+                if (bm.x !== am.x || bm.y !== am.y) return `перемещение маски (${pg})`;
+                if (bm.w !== am.w || bm.h !== am.h) return `изменение размера маски (${pg})`;
+            }
+        }
+        return "действие с разметкой";
+    }
+
+    function applySettingsObjectToUI(s) {
+        if (!s) return;
+        if (typeof s.topMargin === 'number') updateTopMarginUI(s.topMargin);
+        if (typeof s.bottomMargin === 'number') updateBottomMarginUI(s.bottomMargin);
+        if (typeof s.whiteStrip === 'number') updateSliderUI(s.whiteStrip);
+        if (s.numPattern) {
+            currentNumPattern = s.numPattern;
+            numPatternSelect.value = currentNumPattern;
+        }
+        if (typeof s.numLeftTol === 'number') updateNumLeftUI(s.numLeftTol);
+        if (s.indentMode) {
+            currentIndentMode = s.indentMode;
+            indentTypeSelect.value = currentIndentMode;
+        }
+        if (s.pngNamingMode) updatePngNamingUI(s.pngNamingMode);
+        if (typeof s.pngScale === 'number') updateScaleUI(s.pngScale);
+        if (s.detectMode) updateDetectModeUI(s.detectMode);
+    }
+
+    function getCurrentStateSnapshot(actionLabel = null) {
+        return {
+            pagesData: JSON.stringify(pagesData),
+            isManualEdited: isManualEdited,
+            settings: getCurrentSettingsObject(),
+            actionLabel: actionLabel
+        };
+    }
+
+    function pushUndoState(actionLabel = null) {
+        undoStack.push(getCurrentStateSnapshot(actionLabel));
+        if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
+        redoStack = []; 
+    }
+
+    function applyHistorySnapshot(snapshot, direction, fixedLabel = null) {
+        const beforePages = JSON.parse(JSON.stringify(pagesData));
+        pagesData = JSON.parse(snapshot.pagesData);
+        if (snapshot.settings) applySettingsObjectToUI(snapshot.settings);
+        setSliderLocked(snapshot.isManualEdited);
+        pendingMask = null;
+        hideToast();
+
+        document.querySelectorAll('.workspace').forEach(ws => {
+            const pIdx = parseInt(ws.dataset.pageIdx, 10);
+            const canvas = ws.querySelector('canvas');
+            const p = pagesData[pIdx]; 
+            const w = parseFloat(canvas.style.width) || canvas.width;
+            const h = parseFloat(canvas.style.height) || canvas.height;
+
+            ws.querySelector('.crop-bound-x[data-prop="left"]').style.left = (p.left * w) + 'px';
+            ws.querySelector('.crop-bound-x[data-prop="right"]').style.left = (p.right * w) + 'px';
+            ws.querySelector('.crop-bound-y[data-prop="top"]').style.top = (p.top * h) + 'px';
+            ws.querySelector('.crop-bound-y[data-prop="bottom"]').style.top = (p.bottom * h) + 'px';
+
+            ws.querySelectorAll('.cut-line').forEach(el => el.remove());
+            p.lines.forEach(lineObj => renderCutLine(ws, pIdx, lineObj, h));
+        });
+
+        refreshAllOverlays();
+        saveLayoutToStorage();
+        if (snapshot.settings) saveProfileToStorage();
+        const desc = fixedLabel || snapshot.actionLabel || describeHistoryDiff(pagesData, beforePages);
+        const prefix = direction === 'redo' ? 'Повторено' : 'Отменено';
+        showToast(`${prefix}: ${desc}.`, 'default', 2800);
+        return desc;
+    }
+
+    function undoLastAction() {
+        if (!undoStack.length) return;
+        const target = undoStack.pop();
+        const redoSnap = getCurrentStateSnapshot(target.actionLabel);
+        const resolvedLabel = applyHistorySnapshot(target, 'undo', target.actionLabel);
+        redoSnap.actionLabel = resolvedLabel;
+        redoStack.push(redoSnap);
+        if (redoStack.length > MAX_UNDO_STEPS) redoStack.shift();
+    }
+
+    function redoLastAction() {
+        if (!redoStack.length) return;
+        const target = redoStack.pop();
+        const undoSnap = getCurrentStateSnapshot(target.actionLabel);
+        const resolvedLabel = applyHistorySnapshot(target, 'redo', target.actionLabel);
+        undoSnap.actionLabel = resolvedLabel;
+        undoStack.push(undoSnap);
+        if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+            if (!e.shiftKey && e.code === 'KeyZ') {
+                e.preventDefault();
+                undoLastAction();
+                return;
+            }
+            if ((e.shiftKey && e.code === 'KeyZ') || (!e.shiftKey && e.code === 'KeyY')) {
+                e.preventDefault();
+                redoLastAction();
+                return;
+            }
+        }
+        if (e.key === 'Escape' && pendingMask) {
+            pendingMask = null;
+            refreshAllOverlays();
+            hideToast();
+        }
+    });
+
+
+    function openLayoutsDB() {
+        return new Promise((resolve, reject) => {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+                if (!e.target.result.objectStoreNames.contains(STORE_NAME)) {
+                    e.target.result.createObjectStore(STORE_NAME);
+                }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function saveRecordToStorage(key, value) {
+        if (!key) return;
+        try {
+            const db = await openLayoutsDB();
+            db.transaction(STORE_NAME, "readwrite").objectStore(STORE_NAME).put(value, key);
+        } catch (e) { console.warn(e); }
+    }
+
+    async function loadRecordFromStorage(key) {
+        if (!key) return null;
+        try {
+            const db = await openLayoutsDB();
+            return await new Promise((resolve) => {
+                const req = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(key);
+                req.onsuccess = () => resolve(req.result ?? null);
+                req.onerror = () => resolve(null);
+            });
+        } catch (e) { return null; }
+    }
+
+    function getCurrentSettingsObject() {
+        return {
+            detectMode: currentDetectMode,
+            topMargin: currentTopMargin,
+            bottomMargin: currentBottomMargin,
+            whiteStrip: currentWhiteStrip,
+            numPattern: currentNumPattern,
+            numLeftTol: currentNumLeftTol,
+            indentMode: currentIndentMode,
+            pngNamingMode: currentPngNamingMode,
+            pngScale: currentPngScale
+        };
+    }
+
+
+    async function saveLayoutToStorage() {
+        if (!currentStorageKey) return;
+        await saveRecordToStorage(currentStorageKey, {
+            pages: pagesData,
+            ...getCurrentSettingsObject(),
+            manualEdited: isManualEdited
+        });
+    }
+
+    async function saveProfileToStorage() {
+        if (!currentProfileKey) return;
+        await saveRecordToStorage(currentProfileKey, getCurrentSettingsObject());
+    }
+
+    async function saveSettingsAndLayout() {
+        await saveProfileToStorage();
+        await saveLayoutToStorage();
+    }
+
+
+
+    function computeEffectiveBounds(info, useSliderMargins = false) {
+        const { isRowWhite, rowColMinX, rowColMaxX, w, h } = info;
+        const minTopY = useSliderMargins ? Math.max(6, Math.min(h - 20, currentTopMargin)) : 6;
+        const maxBotY = useSliderMargins ? Math.max(minTopY + 15, Math.min(h - 6, h - currentBottomMargin)) : (h - 6);
+
+        const bands = []; 
+        let inBand = false, bStart = 0;
+        for (let y = minTopY; y <= maxBotY; y++) {
+            if (!isRowWhite[y]) { 
+                if (!inBand) { inBand = true; bStart = y; }
+            } else if (inBand) {
+                if (y - bStart >= 5) bands.push({ top: bStart, bot: y - 1 });
+                inBand = false;
+            }
+        }
+        if (inBand && maxBotY - bStart + 1 >= 5) bands.push({ top: bStart, bot: maxBotY });
+
+        bands.forEach(b => {
+            let minX = w, maxX = 0;
+            for (let y = b.top; y <= b.bot; y++) {
+                if (rowColMinX[y] < minX) minX = rowColMinX[y]; 
+                if (rowColMaxX[y] > maxX) maxX = rowColMaxX[y]; 
+            }
+            if (minX > maxX) { minX = 6; maxX = w - 6; }
+            b.minX = minX;
+            b.maxX = maxX;
+            b.width = maxX - minX + 1;
+            b.height = b.bot - b.top + 1;
+        });
+
+        let pageNumTop = Infinity;
+        if (!useSliderMargins && bands.length > 1) {
+            const last = bands[bands.length - 1]; 
+            const bodyBands = bands.slice(0, -1);
+            const bodyMinX = Math.min(...bodyBands.map(b => b.minX));
+            const bodyMaxX = Math.max(...bodyBands.map(b => b.maxX));
+            const centerX = (last.minX + last.maxX) / 2;
+
+            const isPageNumSize = last.width >= 4 && last.width <= 42 && last.height >= 7 && last.height <= 26;
+            const isCentered = Math.abs(centerX - w / 2) <= 50;
+            const isLeftEdge = Math.abs(last.minX - bodyMinX) <= 35;
+            const isRightEdge = Math.abs(last.maxX - bodyMaxX) <= 35;
+            const isValidX = isCentered || isLeftEdge || isRightEdge;
+
+            let isPageNumber = false;
+            if (info.textItems && info.textItems.length > 5) {
+                const bandTexts = info.textItems
+                    .filter(it => it.y >= last.top - 16 && it.y <= last.bot + 16)
+                    .map(it => it.str.trim())
+                    .filter(Boolean);
+                isPageNumber = isPageNumSize && isValidX && bandTexts.length > 0 && bandTexts.every(s => /^[-\s—–\d]+$/.test(s));
+            } else {
+                isPageNumber = isPageNumSize && isValidX;
+            }
+            if (isPageNumber) {
+                pageNumTop = last.top;
+                bands.pop();
+            }
+        }
+
+        if (!bands.length) {
+            return { lB: 6, rB: w - 6, tB: minTopY, bB: maxBotY };
+        }
+        const lastBot = bands[bands.length - 1].bot; 
+        const safeBot = pageNumTop !== Infinity
+            ? Math.min(lastBot + 15, Math.max(lastBot + 2, pageNumTop - 4))
+            : (lastBot + 15);
+        return {
+            lB: Math.max(6, Math.min(...bands.map(b => b.minX)) - 15),
+            rB: Math.min(w - 6, Math.max(...bands.map(b => b.maxX)) + 15),
+            tB: Math.max(minTopY, bands[0].top - 15), 
+            bB: Math.min(maxBotY, safeBot)
+        };
+
+    }
+
+
+
+    function getSafeCenterCutY(rawWhite, cleanWhite, fallbackWhite, lineTopY, minY) {
+        const limit = Math.max(0, Math.ceil(minY));
+        const checkArr = rawWhite || cleanWhite;
+        let y = Math.min(checkArr.length - 1, Math.floor(lineTopY));
+        while (y >= limit && !checkArr[y]) y--; 
+        if (y >= limit) {
+            const whiteBot = y;
+            while (y >= limit && checkArr[y]) y--; 
+            return Math.ceil((y + 1 + whiteBot) / 2);
+        }
+        if (fallbackWhite) {
+            let fy = Math.min(fallbackWhite.length - 1, Math.floor(lineTopY) - 1);
+            while (fy >= limit && !fallbackWhite[fy]) fy--; 
+            if (fy >= limit) {
+                const fBot = fy;
+                while (fy >= limit && fallbackWhite[fy]) fy--; 
+                return Math.ceil((fy + 1 + fBot) / 2);
+            }
+        }
+        return Math.max(limit, Math.floor(lineTopY) - 1);
+    }
+
+    function computeCutsByWhiteStrips(info, bounds, threshold) {
+        const isRowWhite = info.cleanRowWhite || info.isRowWhite;
+        const { h, pageNum } = info;
+        const { tB, bB } = bounds;
+        let cuts = [], cons = 0, startY = 0; 
+        for (let y = tB; y <= bB; y++) {
+            if (isRowWhite[y]) { 
+                if (cons === 0) startY = y;
+                cons++;
+            } else {
+                if (cons >= threshold) {
+                    let cY = startY + Math.floor(cons / 2);
+                    if (cY > tB + 20 && cY < bB - 20) cuts.push(cY);
+                }
+                cons = 0;
+            }
+        }
+        return cuts.map((c, i) => ({ id: Date.now() + i + pageNum * 1000 + Math.random(), ratio: c / h }));
+    }
+
+
+    function getNumberRegex(patternType) {
+        if (patternType === 'dot') return /^\d{1,3}\.(?:\s|$)/;
+        if (patternType === 'paren') return /^\d{1,3}\)(?:\s|$)/;
+        if (patternType === 'word') return /^(?:№\s*\d+|задача\s*\d+|задание\s*\d+)/i;
+        if (patternType === 'subnum') return /^\d{1,2}\.\d{1,3}(?:[.)](?:\s|$)|(?:\s|$))/;
+        return /^(?:№\s*\d+|задача\s*\d+|задание\s*\d+|\d{1,2}\.\d{1,3}(?:[.)](?:\s|$)|(?:\s|$))|\d{1,3}[.)])(?:\s|$)/i;
+    }
+
+    function extractCleanTaskNumber(rawStr) {
+        const cleaned = rawStr.trim().replace(/^(?:№|задача|задание)\s*/i, '');
+        const match = cleaned.match(/^(\d+(?:\.\d+)*)/);
+        return match ? match[1] : null;
+    }
+
+    function detectTaskNumberLabel(pageIdx, topRatio, bottomRatio, leftRatio, rightRatio, useAutoAny = false) {
+        const info = pageAnalysisCache[pageIdx]; 
+        if (!info || !info.textItems || !info.textItems.length) return null;
+
+        const minY = topRatio * info.h - 4;
+        const maxY = bottomRatio * info.h;
+        const minX = leftRatio * info.w - 25;
+        const maxX = useAutoAny
+            ? Math.min(rightRatio * info.w, leftRatio * info.w + Math.max(180, currentNumLeftTol + 60))
+            : (leftRatio * info.w + currentNumLeftTol + 20);
+        const activePattern = useAutoAny ? 'any' : currentNumPattern;
+        const regex = getNumberRegex(activePattern);
+
+        const candidates = info.textItems.filter(it =>
+            it.y >= minY && it.y <= maxY &&
+            it.x >= minX && it.x <= maxX &&
+            regex.test(it.str.trim())
+        );
+
+        if (!candidates.length) return null;
+        candidates.sort((a, b) => (a.y - b.y) || (a.x - b.x));
+        const topY = candidates[0].y; 
+        const topRow = candidates.filter(c => Math.abs(c.y - topY) <= 6);
+        const multiLevel = topRow.find(c => /^(?:№\s*\d+|задача\s*\d+|задание\s*\d+|\d{1,2}\.\d{1,3})/i.test(c.str.trim()));
+        return extractCleanTaskNumber((multiLevel || topRow[0]).str); 
+    }
+
+    function computeCutsByNumbers(info, bounds, patternType, leftTol) {
+        const { textItems, isRowWhite, cleanRowWhite, h, pageNum } = info;
+        const { lB, tB, bB } = bounds;
+        if (!textItems || !textItems.length) return []; 
+        const regex = getNumberRegex(patternType);
+        const candidates = []; 
+
+        for (const item of textItems) {
+            const txt = item.str.trim();
+            if (!txt) continue;
+            if (item.x >= lB - 25 && item.x <= lB + leftTol && regex.test(txt)) {
+                const rawY = Math.round(item.y);
+                if (rawY > tB + 20 && rawY < bB - 20) {
+                    candidates.push(rawY);
+                }
+            }
+        }
+
+        candidates.sort((a, b) => a - b);
+        const uniqueNums = []; 
+        for (const y of candidates) {
+            if (!uniqueNums.length || y - uniqueNums[uniqueNums.length - 1] > 18) { 
+                uniqueNums.push(y);
+            }
+        }
+
+        const filtered = []; 
+        for (let i = 0; i < uniqueNums.length; i++) {
+            const numY = uniqueNums[i]; 
+            let prevTextBot = tB + 1;
+            const prevBoundTop = i > 0 ? uniqueNums[i - 1] : tB; 
+            for (const item of textItems) {
+                if (item.y >= prevBoundTop && item.y < numY - 4) {
+                    const itemBot = Math.ceil(item.y + 14);
+                    if (itemBot > prevTextBot && itemBot < numY - 2) {
+                        prevTextBot = itemBot;
+                    }
+                }
+            }
+
+            const safeY = getSafeCenterCutY(isRowWhite, cleanRowWhite, null, numY, prevTextBot + 1);
+            if (safeY > tB + 20 && safeY < bB - 20) {
+                if (!filtered.length || safeY - filtered[filtered.length - 1] > 18) { 
+                    filtered.push(safeY);
+                }
+            }
+        }
+
+        return filtered.map((c, i) => ({ id: Date.now() + i + pageNum * 1000 + Math.random(), ratio: c / h }));
+    }
+
+
+    function computeCutsByIndent(info, bounds, mode, zoneWidth) {
+        const { isRowWhite, cleanRowWhite, rowRuns, h, pageNum } = info;
+        const { lB, rB, tB, bB } = bounds;
+        const zoneEnd = Math.min(rB, lB + zoneWidth);
+        const flMax = Math.min(rB, zoneEnd + 18);
+        const leftCheckLimit = Math.min(rB, lB + Math.max(140, zoneWidth + 90));
+
+        const cleanMinX = new Array(h).fill(Infinity);
+        const leftWhite = new Array(h).fill(true);
+
+        for (let y = tB; y <= bB; y++) {
+            if (isRowWhite[y]) continue; 
+            const runs = rowRuns ? rowRuns[y] : []; 
+            for (const r of runs) {
+                if (r.e < lB || r.s > leftCheckLimit) continue;
+                const cs = Math.max(lB, r.s);
+                if (cs <= zoneEnd && r.len < 5) continue;
+                cleanMinX[y] = cs; 
+                leftWhite[y] = false; 
+                break;
+            }
+        }
+
+        const lines = []; 
+        let inLine = false, lineStart = 0;
+        for (let y = tB; y <= bB; y++) {
+            const xVal = cleanMinX[y]; 
+            const isIndented = mode === 'hanging'
+                ? (!leftWhite[y] && xVal <= zoneEnd) 
+                : (!leftWhite[y] && xVal > zoneEnd && xVal <= flMax); 
+
+            if (!leftWhite[y]) { 
+                if (!inLine) {
+                    inLine = true;
+                    lineStart = y;
+                } else if (mode === 'first-line' && isIndented && y - lineStart >= 5) {
+                    let prevMaxLeft = Infinity;
+                    for (let py = Math.max(lineStart, y - 5); py < y; py++) {
+                        if (cleanMinX[py] < prevMaxLeft) prevMaxLeft = cleanMinX[py]; 
+                    }
+                    if (prevMaxLeft <= zoneEnd) {
+                        lines.push({ top: lineStart, bot: y - 1 });
+                        lineStart = y;
+                    }
+                }
+            } else if (inLine) {
+                if (y - lineStart >= 5) lines.push({ top: lineStart, bot: y - 1 });
+                inLine = false;
+            }
+        }
+        if (inLine && bB - lineStart + 1 >= 5) lines.push({ top: lineStart, bot: bB });
+
+        const cuts = []; 
+        for (let i = 0; i < lines.length; i++) {
+            const ln = lines[i]; 
+            let minX = Infinity;
+            for (let y = ln.top; y <= ln.bot; y++) {
+                if (cleanMinX[y] < minX) minX = cleanMinX[y]; 
+            }
+            const triggered = mode === 'hanging' ? (minX <= zoneEnd) : (minX > zoneEnd && minX <= flMax);
+            if (!triggered) continue;
+
+            const prevBot = i > 0 ? lines[i - 1].bot + 1 : tB + 2; 
+            const cutY = getSafeCenterCutY(isRowWhite, cleanRowWhite, leftWhite, ln.top, Math.max(tB + 2, prevBot));
+            if (cutY > tB + 12 && cutY < bB - 12) {
+                if (!cuts.length || cutY - cuts[cuts.length - 1] > 14) { 
+                    cuts.push(cutY);
+                }
+            }
+        }
+        return cuts.map((c, i) => ({ id: Date.now() + i + pageNum * 1000 + Math.random(), ratio: c / h }));
+    }
+
+
+    function computeAutoCutsForPage(info, bounds) {
+        const b = bounds || computeEffectiveBounds(info);
+        if (currentDetectMode === 'numbers') {
+            return computeCutsByNumbers(info, b, currentNumPattern, currentNumLeftTol);
+        }
+        if (currentDetectMode === 'indent') {
+            return computeCutsByIndent(info, b, currentIndentMode, currentNumLeftTol);
+        }
+        return computeCutsByWhiteStrips(info, b, currentWhiteStrip);
+    }
+
+
+    function applyAutoCutsToAllPages(updateCropBounds = false, useSliderMargins = false) {
+        document.querySelectorAll('.workspace').forEach(ws => {
+            const pIdx = parseInt(ws.dataset.pageIdx, 10);
+            const info = pageAnalysisCache[pIdx]; 
+            if (!info) return;
+
+            const bounds = computeEffectiveBounds(info, useSliderMargins);
+            if (updateCropBounds) {
+                const p = pagesData[pIdx];
+                p.left = bounds.lB / info.w;
+                p.right = bounds.rB / info.w;
+                p.top = bounds.tB / info.h;
+                p.bottom = bounds.bB / info.h;
+
+                ws.querySelector('.crop-bound-x[data-prop="left"]').style.left = bounds.lB + 'px';
+                ws.querySelector('.crop-bound-x[data-prop="right"]').style.left = bounds.rB + 'px';
+                ws.querySelector('.crop-bound-y[data-prop="top"]').style.top = bounds.tB + 'px';
+                ws.querySelector('.crop-bound-y[data-prop="bottom"]').style.top = bounds.bB + 'px';
+            }
+
+            ws.querySelectorAll('.cut-line').forEach(el => el.remove());
+            const newLines = computeAutoCutsForPage(info, bounds);
+            pagesData[pIdx].lines = newLines;
+            pagesData[pIdx].excludedCenters = []; 
+            newLines.forEach(lineObj => renderCutLine(ws, pIdx, lineObj, info.h));
+        });
+        refreshAllOverlays();
+    }
+
+    function bindSliderUndo(sliderEl, labelText) {
+        let pendingSnap = null;
+        const capture = () => {
+            if (sliderEl.disabled) return;
+            if (!pendingSnap) pendingSnap = getCurrentStateSnapshot(labelText);
+        };
+        sliderEl.addEventListener('pointerdown', capture);
+        sliderEl.addEventListener('keydown', (e) => {
+            if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) capture();
+        });
+        sliderEl.addEventListener('change', () => {
+            if (pendingSnap) {
+                undoStack.push(pendingSnap);
+                if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
+                redoStack = []; 
+                pendingSnap = null;
+            }
+        });
+    }
+
+    function initSettingsListeners() {
+        bindSliderUndo(topMarginSlider, 'изменение верхнего поля');
+        bindSliderUndo(bottomMarginSlider, 'изменение нижнего поля');
+        bindSliderUndo(gapSlider, 'изменение толщины разрыва');
+        bindSliderUndo(numLeftSlider, 'изменение допуска слева');
+        bindSliderUndo(scaleSlider, 'изменение масштаба PNG');
+
+        detectModeSelect.addEventListener('change', async (e) => {
+            if (isManualEdited) return;
+            pushUndoState('смена режима автоопределения');
+            updateDetectModeUI(e.target.value);
+            applyAutoCutsToAllPages(false);
+            await saveSettingsAndLayout();
+        });
+
+        topMarginSlider.addEventListener('input', (e) => {
+            if (isManualEdited) return;
+            updateTopMarginUI(parseInt(e.target.value, 10));
+            applyAutoCutsToAllPages(true, true);
+        });
+        topMarginSlider.addEventListener('change', async () => {
+            if (!isManualEdited) await saveSettingsAndLayout();
+        });
+
+        bottomMarginSlider.addEventListener('input', (e) => {
+            if (isManualEdited) return;
+            updateBottomMarginUI(parseInt(e.target.value, 10));
+            applyAutoCutsToAllPages(true, true);
+        });
+        bottomMarginSlider.addEventListener('change', async () => {
+            if (!isManualEdited) await saveSettingsAndLayout();
+        });
+
+        gapSlider.addEventListener('input', (e) => {
+            if (isManualEdited) return;
+            updateSliderUI(parseInt(e.target.value, 10));
+            applyAutoCutsToAllPages(false);
+        });
+        gapSlider.addEventListener('change', async () => {
+            if (!isManualEdited) await saveSettingsAndLayout();
+        });
+
+        numPatternSelect.addEventListener('change', async (e) => {
+            if (isManualEdited) return;
+            pushUndoState('смена формата номера');
+            currentNumPattern = e.target.value;
+            applyAutoCutsToAllPages(false);
+            await saveSettingsAndLayout();
+        });
+        numLeftSlider.addEventListener('input', (e) => {
+            if (isManualEdited) return;
+            updateNumLeftUI(parseInt(e.target.value, 10));
+            applyAutoCutsToAllPages(false);
+        });
+        numLeftSlider.addEventListener('change', async () => {
+            if (!isManualEdited) await saveSettingsAndLayout();
+        });
+        indentTypeSelect.addEventListener('change', async (e) => {
+            if (isManualEdited) return;
+            pushUndoState('смена типа сдвига');
+            currentIndentMode = e.target.value;
+            applyAutoCutsToAllPages(false);
+            await saveSettingsAndLayout();
+        });
+
+        pngNamingSelect.addEventListener('change', async (e) => {
+            pushUndoState('смена режима имён PNG');
+            updatePngNamingUI(e.target.value);
+            await saveSettingsAndLayout();
+        });
+
+        scaleSlider.addEventListener('input', (e) => { updateScaleUI(parseFloat(e.target.value)); });
+        scaleSlider.addEventListener('change', async () => {
+            await saveSettingsAndLayout();
+        });
+    }
+    initSettingsListeners();
+
+    function handlePdfFile(file) {
+        if (isPdfLoading) return;
+        if (!file || file.type !== "application/pdf") return;
+        originalFileName = file.name.replace(/\.[^/.]+$/, "");
+        currentStorageKey = `pdf_layout_${file.name}_${file.size}`;
+        currentProfileKey = getProfileKey(file.name);
+
+        hideToast();
+        if (pageVisibilityObserver) {
+            pageVisibilityObserver.disconnect();
+            pageVisibilityObserver = null;
+        }
+        activeViewerPdf = null;
+        showHeaderProgress("Чтение файла и текстового слоя...", 5);
+        document.getElementById('pages-container').innerHTML = "";
+        pagesData = []; 
+        pageAnalysisCache = []; 
+        undoStack = []; 
+        redoStack = []; 
+        pendingMask = null;
+
+        const reader = new FileReader();
+        reader.onerror = () => hideHeaderProgress();
+        reader.onload = async function() {
+            try {
+                showHeaderProgress("Чтение файла и текстового слоя...", 10);
+                currentPdfBytes = new Uint8Array(this.result);
+                const pdf = await pdfjsLib.getDocument({data: currentPdfBytes.slice()}).promise;
+                activeViewerPdf = pdf;
+
+            const savedRaw = await loadRecordFromStorage(currentStorageKey);
+            const savedPages = Array.isArray(savedRaw)
+                ? (savedRaw.length === pdf.numPages ? savedRaw : null)
+                : (savedRaw && Array.isArray(savedRaw.pages) && savedRaw.pages.length === pdf.numPages ? savedRaw.pages : null);
+            const rawProfile = await loadRecordFromStorage(currentProfileKey);
+            const isNewProfile = !rawProfile;
+            const savedProfile = rawProfile || {};
+            const docObj = (savedRaw && !Array.isArray(savedRaw)) ? savedRaw : {};
+
+            const initialLocked = savedPages
+                ? (Array.isArray(savedRaw) ? true : Boolean(docObj.manualEdited))
+                : false;
+
+            const cfg = initialLocked ? { ...savedProfile, ...docObj } : { ...docObj, ...savedProfile };
+
+            const initialTop = typeof cfg.topMargin === 'number' ? cfg.topMargin : DEFAULT_TOP_MARGIN;
+            const initialBottom = typeof cfg.bottomMargin === 'number' ? cfg.bottomMargin : DEFAULT_BOTTOM_MARGIN;
+            const initialStrip = typeof cfg.whiteStrip === 'number' ? cfg.whiteStrip : DEFAULT_WHITE_STRIP;
+            const initialScale = typeof savedProfile.pngScale === 'number'
+                ? savedProfile.pngScale
+                : (typeof cfg.pngScale === 'number' ? cfg.pngScale : DEFAULT_PNG_SCALE);
+            const initialNaming = savedProfile.pngNamingMode || cfg.pngNamingMode || 'doc';
+
+            currentNumPattern = cfg.numPattern || 'dot';
+            numPatternSelect.value = currentNumPattern;
+            const legacyLeft = typeof cfg.numLeftTol === 'number' ? cfg.numLeftTol : cfg.indentShift;
+            updateNumLeftUI(typeof legacyLeft === 'number' ? legacyLeft : 40);
+
+            currentIndentMode = cfg.indentMode || 'first-line';
+            indentTypeSelect.value = currentIndentMode;
+
+            updateTopMarginUI(initialTop);
+            updateBottomMarginUI(initialBottom);
+            updateSliderUI(initialStrip);
+            updatePngNamingUI(initialNaming);
+            updateScaleUI(initialScale);
+
+                const pageBuffers = []; 
+                let totalTextItems = 0;
+                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                    const pctStart = Math.round(10 + ((pageNum - 0.5) / pdf.numPages) * 90);
+                    showHeaderProgress(`Анализ документа: стр. ${pageNum} из ${pdf.numPages}`, pctStart);
+                    const buf = await analyzePageData(pdf, pageNum);
+                    totalTextItems += buf.textItems.length;
+                    pageBuffers.push(buf);
+                    const pctEnd = Math.round(10 + (pageNum / pdf.numPages) * 90);
+                    showHeaderProgress(`Анализ документа: стр. ${pageNum} из ${pdf.numPages}`, pctEnd);
+                }
+
+
+            if (pageBuffers.length > 0 && typeof cfg.topMargin !== 'number' && typeof cfg.bottomMargin !== 'number') {
+                let minTop = Infinity;
+                let minBot = Infinity;
+                for (let i = 0; i < pageBuffers.length; i++) {
+                    const pInfo = pageBuffers[i].info; 
+                    const b = computeEffectiveBounds(pInfo);
+                    minTop = Math.min(minTop, b.tB);
+                    minBot = Math.min(minBot, pInfo.h - b.bB);
+                }
+                updateTopMarginUI(Math.max(6, Math.min(250, Math.round(minTop))));
+                updateBottomMarginUI(Math.max(6, Math.min(250, Math.round(minBot))));
+            }
+
+
+            const hasTextLayer = totalTextItems > 5;
+            optNumbers.disabled = !hasTextLayer;
+            optNamingDoc.disabled = !hasTextLayer;
+
+            if (!hasTextLayer && currentPngNamingMode === 'doc') {
+                updatePngNamingUI('seq');
+            }
+
+            let chosenMode = cfg.detectMode || (hasTextLayer ? 'numbers' : 'indent');
+                if (!hasTextLayer && chosenMode === 'numbers') {
+                    chosenMode = 'indent';
+                }
+
+                const modeLabels = {
+                    numbers: 'по номерам',
+                    indent: 'по отступам',
+                    strips: 'по пустым промежуткам'
+                };
+
+                const hintText = savedPages
+                    ? "Разметка восстановлена."
+                    : `Применена авторазметка ${modeLabels[chosenMode] || ''}${hasTextLayer ? '' : ' (текст не найден)'}.`;
+
+                updateDetectModeUI(chosenMode);
+                isManualEdited = initialLocked;
+                document.querySelectorAll('.lockable-control').forEach(box => {
+                    box.classList.toggle('locked', initialLocked);
+                    box.querySelectorAll('input, select, button').forEach(el => { el.disabled = initialLocked; });
+                });
+
+                document.body.classList.add('has-settings-sidebar');
+                settingsSidebar.classList.add('visible');
+                document.getElementById('intro-description-box').style.display = 'none';
+                document.getElementById('instructions-box').style.display = 'block';
+                document.getElementById('file-btn-text').innerText = "Выбрать другой файл PDF";
+
+                for (let i = 0; i < pageBuffers.length; i++) {
+                    renderAnalyzedPage(pageBuffers[i], savedPages ? savedPages[i] : null); 
+                }
+
+                const hasCustomMargins = typeof cfg.topMargin === 'number' || typeof cfg.bottomMargin === 'number';
+                if (!initialLocked && (!savedPages || !isNewProfile)) {
+                    applyAutoCutsToAllPages(hasCustomMargins, hasCustomMargins);
+                }
+
+                if (isNewProfile) {
+                    await saveProfileToStorage();
+                }
+
+                await saveLayoutToStorage();
+                hideHeaderProgress();
+                showToast(hintText, 'default', 3000);
+            } catch (err) {
+                hideHeaderProgress();
+                throw err;
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    document.getElementById('pdf-file').addEventListener('change', (e) => {
+        handlePdfFile(e.target.files[0]);
+        e.target.value = '';
+    });
+    const dropZone = document.getElementById('drop-zone');
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); }));
+    ['dragenter', 'dragover'].forEach(ev => dropZone.addEventListener(ev, () => { if (!isPdfLoading) dropZone.classList.add('drag-over'); }));
+    ['dragleave', 'drop'].forEach(ev => dropZone.addEventListener(ev, () => dropZone.classList.remove('drag-over')));
+    dropZone.addEventListener('drop', (e) => { if (!isPdfLoading && e.dataTransfer.files.length) handlePdfFile(e.dataTransfer.files[0]); });
+
+
+    function detectPageBackground(data, w, h) {
+        const step = 4;
+        const bins = new Uint32Array(32 * 32 * 32);
+        const sumR = new Float64Array(32 * 32 * 32);
+        const sumG = new Float64Array(32 * 32 * 32);
+        const sumB = new Float64Array(32 * 32 * 32);
+
+        for (let y = 0; y < h; y += step) {
+            for (let x = 0; x < w; x += step) {
+                const idx = (y * w + x) * 4;
+                const r = data[idx], g = data[idx + 1], b = data[idx + 2]; 
+                if ((r + g + b) < 240) continue;
+                const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+                bins[key]++;
+                sumR[key] += r;
+                sumG[key] += g;
+                sumB[key] += b;
+            }
+        }
+
+        let bestKey = 0, maxCount = 0;
+        for (let k = 0; k < bins.length; k++) {
+            if (bins[k] > maxCount) {
+                maxCount = bins[k];
+                bestKey = k;
+            }
+        }
+
+        if (maxCount === 0) {
+            return { r: 255, g: 255, b: 255, tol: 18 };
+        }
+
+        const bgR = Math.round(sumR[bestKey] / maxCount);
+        const bgG = Math.round(sumG[bestKey] / maxCount);
+        const bgB = Math.round(sumB[bestKey] / maxCount);
+
+        let diffSum = 0, samples = 0;
+        for (let y = 0; y < h; y += step * 2) {
+            for (let x = 0; x < w; x += step * 2) {
+                const idx = (y * w + x) * 4;
+                const d = Math.max(
+                    Math.abs(data[idx] - bgR), 
+                    Math.abs(data[idx + 1] - bgG), 
+                    Math.abs(data[idx + 2] - bgB) 
+                );
+                if (d < 45) {
+                    diffSum += d;
+                    samples++;
+                }
+            }
+        }
+        const avgNoise = samples > 0 ? (diffSum / samples) : 4;
+        const tol = Math.max(16, Math.min(42, Math.round(avgNoise * 3.2 + 12)));
+        return { r: bgR, g: bgG, b: bgB, tol };
+    }
+    async function analyzePageData(pdf, pageNum) {
+        const page = await pdf.getPage(pageNum);
+        const viewport = page.getViewport({scale: 1.5});
+        const analysisCanvas = document.createElement('canvas');
+        analysisCanvas.width = viewport.width; analysisCanvas.height = viewport.height;
+        const ctx = analysisCanvas.getContext('2d', { willReadFrequently: true });
+        await page.render({canvasContext: ctx, viewport}).promise;
+
+        const textContent = await page.getTextContent();
+        const textItems = textContent.items.map(item => {
+            const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+            return { str: item.str, x: tx[4], y: tx[5] - Math.abs(tx[3]) * 0.8 }; 
+        }).filter(it => it.str && it.str.trim().length > 0);
+
+        const w = analysisCanvas.width, h = analysisCanvas.height;
+        const data = ctx.getImageData(0, 0, w, h).data;
+        const bg = detectPageBackground(data, w, h);
+
+        const isRowWhite = new Array(h).fill(true);
+        const cleanRowWhite = new Array(h).fill(true);
+        const rowColMinX = new Array(h).fill(Infinity);
+        const rowColMaxX = new Array(h).fill(-1);
+        const rowRuns = new Array(h);
+
+        for (let y = 0; y < h; y++) {
+            const runs = []; 
+            let runLen = 0, runStart = 0;
+            for (let x = 0; x <= w; x++) {
+                let isDark = false;
+                if (x < w) {
+                    const idx = (y * w + x) * 4;
+                    const dr = Math.abs(data[idx] - bg.r); 
+                    const dg = Math.abs(data[idx + 1] - bg.g); 
+                    const db = Math.abs(data[idx + 2] - bg.b); 
+                    isDark = dr > bg.tol || dg > bg.tol || db > bg.tol;
+                }
+                if (isDark) {
+                    if (runLen === 0) runStart = x;
+                    runLen++;
+                    isRowWhite[y] = false; 
+                } else if (runLen > 0) {
+                    if (runLen >= 3) {
+                        runs.push({ s: runStart, e: x - 1, len: runLen });
+                        if (cleanRowWhite[y]) rowColMinX[y] = runStart; 
+                        rowColMaxX[y] = x - 1; 
+                        cleanRowWhite[y] = false; 
+                    }
+                    runLen = 0;
+                }
+            }
+            rowRuns[y] = runs; 
+        }
+
+        analysisCanvas.width = 0;
+        analysisCanvas.height = 0;
+
+        const displayCanvas = document.createElement('canvas');
+        displayCanvas.width = 1;
+        displayCanvas.height = 1;
+        displayCanvas.style.width = w + 'px';
+        displayCanvas.style.height = h + 'px';
+        displayCanvas.style.background = '#ffffff';
+
+        const info = { isRowWhite, cleanRowWhite, rowColMinX, rowColMaxX, rowRuns, textItems, detectedBg: bg, h, w, pageNum };
+        pageAnalysisCache[pageNum - 1] = info; 
+        return { pageNum, canvas: displayCanvas, info, textItems };
+    }
+
+    function ensurePageVisibilityObserver() {
+        if (pageVisibilityObserver) return pageVisibilityObserver;
+        const rootEl = document.querySelector('.container');
+        pageVisibilityObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const ws = entry.target;
+                const canvas = ws.querySelector('canvas');
+                const pIdx = parseInt(ws.dataset.pageIdx, 10);
+                const info = pageAnalysisCache[pIdx]; 
+                if (!canvas || !info) return;
+
+                if (entry.isIntersecting) {
+                    if (canvas.dataset.rendered === '1' || canvas.dataset.rendering === '1') return;
+                    canvas.dataset.rendering = '1';
+                    const pdfRef = activeViewerPdf;
+                    const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1), 2.5);
+                    (async () => {
+                        try {
+                            if (!pdfRef || pdfRef !== activeViewerPdf) return;
+                            const page = await pdfRef.getPage(pIdx + 1);
+                            const hiViewport = page.getViewport({ scale: 1.5 * dpr });
+                            if (canvas.dataset.rendering !== '1' || pdfRef !== activeViewerPdf) return;
+                            canvas.width = Math.round(hiViewport.width);
+                            canvas.height = Math.round(hiViewport.height);
+                            const hiCtx = canvas.getContext('2d');
+                            await page.render({ canvasContext: hiCtx, viewport: hiViewport }).promise;
+                            if (canvas.dataset.rendering === '1') {
+                                canvas.dataset.rendered = '1';
+                            } else {
+                                canvas.width = 1;
+                                canvas.height = 1;
+                            }
+                        } catch (e) {
+                            console.warn(e);
+                        } finally {
+                            delete canvas.dataset.rendering;
+                        }
+                    })();
+                } else {
+                    delete canvas.dataset.rendering;
+                    if (canvas.dataset.rendered === '1') {
+                        delete canvas.dataset.rendered;
+                        canvas.width = 1;
+                        canvas.height = 1;
+                    }
+                }
+            });
+        }, { root: rootEl, rootMargin: '650px 0px 650px 0px', threshold: 0 });
+        return pageVisibilityObserver;
+    }
+
+
+
+    function renderAnalyzedPage(buf, saved) {
+        const { pageNum, canvas, info } = buf;
+        const { w, h } = info;
+        const bounds = computeEffectiveBounds(info);
+        let { lB, rB, tB, bB } = bounds;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'page-wrapper';
+        wrapper.innerHTML = '<div class="page-title">Страница ' + pageNum + '</div>';
+
+        const workspace = document.createElement('div');
+        workspace.className = 'workspace';
+        workspace.dataset.pageIdx = pageNum - 1;
+        workspace.appendChild(canvas);
+        wrapper.appendChild(workspace);
+        document.getElementById('pages-container').appendChild(wrapper);
+
+        if (saved) {
+            lB = saved.left * w; rB = saved.right * w; tB = saved.top * h; bB = saved.bottom * h;
+            pagesData.push({
+                left: saved.left, right: saved.right, top: saved.top, bottom: saved.bottom,
+                mergeWithPrev: pageNum > 1 ? Boolean(saved.mergeWithPrev) : false,
+                excludedCenters: Array.isArray(saved.excludedCenters) ? [...saved.excludedCenters] : [], 
+                lines: (saved.lines || []).map(l => ({ id: l.id, ratio: l.ratio })), 
+                masks: (saved.masks || []).map(m => { 
+                    const targets = Array.isArray(m.targets)
+                        ? m.targets.map(t => ({ page: t.page, taskIdx: t.taskIdx }))
+                        : (m.targetPage !== null && m.targetPage !== undefined
+                            ? [{ page: m.targetPage, taskIdx: m.targetTaskIdx }]
+                            : []); 
+                    return { id: m.id, x: m.x, y: m.y, w: m.w, h: m.h, targets };
+                })
+            });
+        } else {
+            pagesData.push({
+                left: lB / w, right: rB / w, top: tB / h, bottom: bB / h,
+                mergeWithPrev: false,
+                excludedCenters: [], 
+                lines: computeAutoCutsForPage(info, bounds),
+                masks: [] 
+            });
+        }
+        initPageWorkspace(workspace, pageNum - 1, h, w, lB, rB, tB, bB);
+        ensurePageVisibilityObserver().observe(workspace);
+    }
+
+    function getPageSegments(p) {
+        const minY = Math.min(p.top, p.bottom), maxY = Math.max(p.top, p.bottom);
+        const cuts = p.lines.map(l => l.ratio).filter(r => r > minY + 0.005 && r < maxY - 0.005).sort((a, b) => a - b);
+        return [minY, ...cuts, maxY];
+    }
+
+    function isSegmentExcluded(p, topRatio, botRatio) {
+        if (!Array.isArray(p.excludedCenters)) return false;
+        return p.excludedCenters.some(c => c > topRatio && c < botRatio);
+    }
+
+    function toggleSegmentExcluded(p, topRatio, botRatio) {
+        if (!Array.isArray(p.excludedCenters)) p.excludedCenters = []; 
+        const existingIdx = p.excludedCenters.findIndex(c => c > topRatio && c < botRatio);
+        if (existingIdx !== -1) {
+            p.excludedCenters = p.excludedCenters.filter(c => !(c > topRatio && c < botRatio));
+            return false;
+        } else {
+            p.excludedCenters.push((topRatio + botRatio) / 2);
+            return true;
+        }
+    }
+
+    function updateMergeButtonUI(workspace, pageIdx) {
+        const btn = workspace.querySelector('.merge-btn');
+        if (!btn) return;
+        const p = pagesData[pageIdx];
+        const segs = getPageSegments(p);
+        const topExcluded = segs.length > 1 && isSegmentExcluded(p, segs[0], segs[1]);
+        if (topExcluded && p.mergeWithPrev) p.mergeWithPrev = false;
+        const canvas = workspace.querySelector('canvas');
+        const cW = parseFloat(canvas.style.width) || canvas.width;
+        const cH = parseFloat(canvas.style.height) || canvas.height;
+        const minY = Math.min(p.top, p.bottom);
+        const maxX = Math.max(p.left, p.right);
+        const btnHeight = btn.offsetHeight || 24;
+        const topPos = Math.max(btnHeight + 2, minY * cH - 6);
+        btn.style.top = topPos + 'px';
+        btn.style.right = Math.max(8, (1 - maxX) * cW + 8) + 'px';
+        btn.classList.toggle('merged', Boolean(p.mergeWithPrev));
+        if (topExcluded) btn.classList.remove('visible');
+        const topBound = workspace.querySelector('.crop-bound-y[data-prop="top"]');
+        if (topBound) topBound.classList.toggle('merged', Boolean(p.mergeWithPrev));
+    }
+
+    function initPageWorkspace(workspace, pageIdx, height, width, left, right, top, bottom) {
+        [
+            { cls: 'crop-bound-x', prop: 'left', axis: 'x', pos: left, dim: width },
+            { cls: 'crop-bound-x', prop: 'right', axis: 'x', pos: right, dim: width },
+            { cls: 'crop-bound-y', prop: 'top', axis: 'y', pos: top, dim: height },
+            { cls: 'crop-bound-y', prop: 'bottom', axis: 'y', pos: bottom, dim: height }
+        ].forEach(cfg => {
+            const el = document.createElement('div');
+            el.className = cfg.cls;
+            el.dataset.prop = cfg.prop;
+            el.style[cfg.axis === 'x' ? 'left' : 'top'] = cfg.pos + 'px';
+            workspace.appendChild(el);
+            makeElementDraggable(el, workspace, cfg.axis, (val) => {
+                pagesData[pageIdx][cfg.prop] = val / cfg.dim;
+                refreshAllOverlays();
+            });
+        });
+
+        if (pageIdx > 0) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'merge-btn';
+            btn.innerText = '🔗 Продолжение предыдущей задачи';
+            btn.addEventListener('mousedown', (e) => e.stopPropagation());
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                pushUndoState();
+                markManualEdit();
+                pagesData[pageIdx].mergeWithPrev = !pagesData[pageIdx].mergeWithPrev;
+                updateMergeButtonUI(workspace, pageIdx);
+                saveLayoutToStorage();
+            });
+            workspace.appendChild(btn);
+            updateMergeButtonUI(workspace, pageIdx);
+        }
+
+        pagesData[pageIdx].lines.forEach(lineObj => renderCutLine(workspace, pageIdx, lineObj, height));
+        updateCutLinesVisibility(workspace);
+        renderPageMasks(workspace, pageIdx);
+        setupWorkspaceInteractions(workspace, pageIdx, height, width);
+        renderExcludedZones(workspace, pageIdx);
+    }
+
+    function setupWorkspaceInteractions(workspace, pageIdx, height, width) {
+        const excludedZonesContainer = document.createElement('div');
+        excludedZonesContainer.className = 'excluded-zones-container';
+        workspace.appendChild(excludedZonesContainer);
+
+        const hoverBox = document.createElement('div');
+        hoverBox.className = 'task-zone-hover';
+        hoverBox.style.display = 'none';
+        workspace.appendChild(hoverBox);
+
+        const linkedZonesContainer = document.createElement('div');
+        linkedZonesContainer.className = 'linked-zones-container';
+        workspace.appendChild(linkedZonesContainer);
+
+        let drawingMask = null;
+        let ignoreNextClick = false;
+
+        workspace.addEventListener('mousemove', (e) => {
+            const rect = workspace.getBoundingClientRect();
+            const x = Math.max(0, Math.min(e.clientX - rect.left, width));
+            const y = Math.max(0, Math.min(e.clientY - rect.top, height));
+
+            const p = pagesData[pageIdx];
+            const segs = getPageSegments(p);
+            const rY = y / height, rX = x / width;
+            const minX = Math.min(p.left, p.right), maxX = Math.max(p.left, p.right);
+
+            const mergeBtn = workspace.querySelector('.merge-btn');
+            if (mergeBtn) {
+                const topExcluded = segs.length > 1 && isSegmentExcluded(p, segs[0], segs[1]); 
+                const inTopTask = !topExcluded && segs.length > 1 && rX >= minX && rX <= maxX && rY >= segs[0] && rY <= segs[1]; 
+                mergeBtn.classList.toggle('visible', inTopTask);
+            }
+
+            if (drawingMask) {
+                drawingMask.curX = x; drawingMask.curY = y;
+                const l = Math.min(drawingMask.startX, x), t = Math.min(drawingMask.startY, y);
+                drawingMask.el.style.left = l + 'px'; drawingMask.el.style.top = t + 'px';
+                drawingMask.el.style.width = Math.abs(x - drawingMask.startX) + 'px';
+                drawingMask.el.style.height = Math.abs(y - drawingMask.startY) + 'px';
+                return;
+            }
+
+            if (pendingMask) {
+                let foundIdx = -1;
+                if (rX >= minX && rX <= maxX) {
+                    for (let j = 0; j < segs.length - 1; j++) {
+                        if (rY >= segs[j] && rY <= segs[j + 1]) { foundIdx = j; break; }
+                    }
+                }
+                if (foundIdx !== -1) {
+                    hoverBox.style.display = 'block';
+                    hoverBox.style.left = (minX * width) + 'px';
+                    hoverBox.style.width = ((maxX - minX) * width) + 'px';
+                    hoverBox.style.top = (segs[foundIdx] * height) + 'px';
+                    hoverBox.style.height = ((segs[foundIdx + 1] - segs[foundIdx]) * height) + 'px';
+                } else { hoverBox.style.display = 'none'; }
+            } else { hoverBox.style.display = 'none'; }
+        });
+
+        workspace.addEventListener('mouseleave', () => {
+            hoverBox.style.display = 'none';
+            const mergeBtn = workspace.querySelector('.merge-btn');
+            if (mergeBtn) mergeBtn.classList.remove('visible');
+        });
+
+        workspace.addEventListener('mousedown', (e) => {
+            if (!e.shiftKey || e.button !== 0) return;
+            e.preventDefault(); e.stopPropagation();
+            const rect = workspace.getBoundingClientRect();
+            const startX = e.clientX - rect.left, startY = e.clientY - rect.top;
+            const el = document.createElement('div');
+            el.className = 'img-mask pending';
+            el.style.left = startX + 'px'; el.style.top = startY + 'px';
+            workspace.appendChild(el);
+            drawingMask = { startX, startY, curX: startX, curY: startY, el };
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (!drawingMask) return;
+            const l = Math.min(drawingMask.startX, drawingMask.curX);
+            const t = Math.min(drawingMask.startY, drawingMask.curY);
+            const w = Math.abs(drawingMask.curX - drawingMask.startX);
+            const h = Math.abs(drawingMask.curY - drawingMask.startY);
+            drawingMask.el.remove();
+            drawingMask = null;
+
+            if (w > 10 && h > 10) {
+                ignoreNextClick = true;
+                setTimeout(() => { ignoreNextClick = false; }, 0);
+                pushUndoState();
+                markManualEdit();
+                const newMask = {
+                    id: Date.now() + Math.random(),
+                    x: l / width, y: t / height, w: w / width, h: h / height,
+                    targets: [] 
+                };
+                pagesData[pageIdx].masks.push(newMask); 
+                pendingMask = { pageIdx, maskId: newMask.id };
+                showToast("Кликните по задаче для привязки (Esc — отмена)", 'default', 0);
+                refreshAllOverlays();
+
+                saveLayoutToStorage();
+            }
+        });
+
+        workspace.addEventListener('click', (e) => {
+            if (ignoreNextClick) {
+                ignoreNextClick = false;
+                return;
+            }
+            if (e.target.closest('.img-mask') || e.target.className.includes('cut-line') || e.target.className.includes('crop-bound')) return;
+
+            const rect = workspace.getBoundingClientRect();
+            const rX = (e.clientX - rect.left) / width;
+            const rY = (e.clientY - rect.top) / height;
+            const p = pagesData[pageIdx];
+            const minX = Math.min(p.left, p.right), maxX = Math.max(p.left, p.right);
+            const segs = getPageSegments(p);
+
+            let clickedTask = -1;
+            if (rX >= minX && rX <= maxX) {
+                for (let j = 0; j < segs.length - 1; j++) {
+                    if (rY >= segs[j] && rY <= segs[j + 1]) { clickedTask = j; break; }
+                }
+            }
+
+            if (e.altKey && !e.shiftKey) {
+                if (clickedTask !== -1) {
+                    pushUndoState();
+                    markManualEdit();
+                    toggleSegmentExcluded(p, segs[clickedTask], segs[clickedTask + 1]); 
+                    refreshAllOverlays();
+                    saveLayoutToStorage();
+                }
+                return;
+            }
+
+            if (!pendingMask || e.shiftKey) return;
+
+            if (clickedTask !== -1) {
+                pushUndoState();
+                markManualEdit();
+                const m = pagesData[pendingMask.pageIdx].masks.find(item => item.id === pendingMask.maskId); 
+                if (m) {
+                    if (!Array.isArray(m.targets)) m.targets = []; 
+                    const existIdx = m.targets.findIndex(t => t.page === pageIdx && t.taskIdx === clickedTask);
+                    if (existIdx !== -1) {
+                        m.targets.splice(existIdx, 1);
+                    } else {
+                        m.targets.push({ page: pageIdx, taskIdx: clickedTask });
+                        m.targets.sort((a, b) => (a.page - b.page) || (a.taskIdx - b.taskIdx));
+                    }
+                }
+                pendingMask = null;
+                hoverBox.style.display = 'none';
+                hideToast();
+                refreshAllOverlays();
+                saveLayoutToStorage();
+            } else {
+                pendingMask = null;
+                hoverBox.style.display = 'none';
+                hideToast();
+                refreshAllOverlays();
+            }
+
+        });
+
+        workspace.addEventListener('dblclick', (e) => {
+            if (e.altKey || e.target.closest('.img-mask') || e.target.className.includes('cut-line') || e.target.className.includes('crop-bound')) return;
+            const clickY = e.clientY - workspace.getBoundingClientRect().top;
+            const p = pagesData[pageIdx];
+            const minY = Math.min(p.top, p.bottom) * height;
+            const maxY = Math.max(p.top, p.bottom) * height;
+            if (clickY <= minY || clickY >= maxY) return;
+
+            pushUndoState();
+            markManualEdit();
+            const newLine = { id: Date.now(), ratio: clickY / height };
+
+            pagesData[pageIdx].lines.push(newLine);
+            renderCutLine(workspace, pageIdx, newLine, height);
+            refreshAllOverlays();
+            saveLayoutToStorage();
+        });
+    }
+
+    function renderExcludedZones(workspace, pageIdx) {
+        const container = workspace.querySelector('.excluded-zones-container');
+        if (!container) return;
+        container.innerHTML = '';
+        const canvas = workspace.querySelector('canvas');
+        const w = parseFloat(canvas.style.width) || canvas.width;
+        const h = parseFloat(canvas.style.height) || canvas.height;
+        const p = pagesData[pageIdx];
+        const minX = Math.min(p.left, p.right), maxX = Math.max(p.left, p.right);
+        const segs = getPageSegments(p);
+
+        for (let j = 0; j < segs.length - 1; j++) {
+            if (isSegmentExcluded(p, segs[j], segs[j + 1])) {
+                const zone = document.createElement('div');
+                zone.className = 'task-zone-excluded';
+                zone.style.left = (minX * w) + 'px';
+                zone.style.width = ((maxX - minX) * w) + 'px';
+                zone.style.top = (segs[j] * h) + 'px';
+                zone.style.height = ((segs[j + 1] - segs[j]) * h) + 'px';
+                container.appendChild(zone);
+            }
+        }
+    }
+
+    function renderLinkedZonesHighlight(workspace, pageIdx) {
+        const container = workspace.querySelector('.linked-zones-container');
+        if (!container) return;
+        container.innerHTML = '';
+        if (!pendingMask) return;
+
+        const srcPage = pagesData[pendingMask.pageIdx];
+        if (!srcPage) return;
+        const activeMask = srcPage.masks.find(m => m.id === pendingMask.maskId);
+        if (!activeMask || !Array.isArray(activeMask.targets)) return;
+
+        const canvas = workspace.querySelector('canvas');
+        const w = parseFloat(canvas.style.width) || canvas.width;
+        const h = parseFloat(canvas.style.height) || canvas.height;
+        const p = pagesData[pageIdx];
+        const minX = Math.min(p.left, p.right), maxX = Math.max(p.left, p.right);
+        const segs = getPageSegments(p);
+
+        activeMask.targets.forEach(t => {
+            if (t.page === pageIdx && t.taskIdx >= 0 && t.taskIdx < segs.length - 1) {
+                const zone = document.createElement('div');
+                zone.className = 'task-zone-linked';
+                zone.style.left = (minX * w) + 'px';
+                zone.style.width = ((maxX - minX) * w) + 'px';
+                zone.style.top = (segs[t.taskIdx] * h) + 'px';
+                zone.style.height = ((segs[t.taskIdx + 1] - segs[t.taskIdx]) * h) + 'px';
+                container.appendChild(zone);
+            }
+        });
+    }
+
+    function updateCutLinesVisibility(workspace) {
+        const topEl = workspace.querySelector('.crop-bound-y[data-prop="top"]');
+        const botEl = workspace.querySelector('.crop-bound-y[data-prop="bottom"]');
+        if (!topEl || !botEl) return;
+
+        const topY = parseFloat(topEl.style.top);
+        const botY = parseFloat(botEl.style.top);
+        const minY = Math.min(topY, botY);
+        const maxY = Math.max(topY, botY);
+
+        workspace.querySelectorAll('.cut-line').forEach(line => {
+            const y = parseFloat(line.style.top);
+            line.style.display = (y > minY && y < maxY) ? 'block' : 'none';
+        });
+    }
+
+    function refreshAllOverlays() {
+        document.querySelectorAll('.workspace').forEach(ws => {
+            const pIdx = parseInt(ws.dataset.pageIdx, 10);
+            updateCutLinesVisibility(ws);
+            renderExcludedZones(ws, pIdx);
+            renderPageMasks(ws, pIdx);
+            renderLinkedZonesHighlight(ws, pIdx);
+            updateMergeButtonUI(ws, pIdx);
+        });
+    }
+
+
+    function renderPageMasks(workspace, pageIdx) {
+        workspace.querySelectorAll('.img-mask').forEach(el => el.remove());
+        const canvas = workspace.querySelector('canvas');
+        const w = parseFloat(canvas.style.width) || canvas.width;
+        const h = parseFloat(canvas.style.height) || canvas.height;
+
+        pagesData[pageIdx].masks.forEach(m => { 
+            const el = document.createElement('div');
+            const isPend = pendingMask && pendingMask.maskId === m.id;
+            const targets = Array.isArray(m.targets) ? m.targets : []; 
+            const isEraser = !isPend && targets.length === 0;
+            el.className = 'img-mask' + (isPend ? ' pending' : '') + (isEraser ? ' is-eraser' : '');
+            el.style.left = (m.x * w) + 'px'; el.style.top = (m.y * h) + 'px';
+            el.style.width = (m.w * w) + 'px'; el.style.height = (m.h * h) + 'px';
+
+            let label = 'Ластик';
+            if (targets.length > 0) {
+                const formatted = targets.map(t => {
+                    const targetPage = pagesData[t.page];
+                    let taskDisplay = `[№${t.taskIdx + 1}]`; 
+
+                    if (targetPage) {
+                        const segs = getPageSegments(targetPage);
+                        if (t.taskIdx >= 0 && t.taskIdx < segs.length - 1) {
+                            const minX = Math.min(targetPage.left, targetPage.right);
+                            const maxX = Math.max(targetPage.left, targetPage.right);
+                            const detected = detectTaskNumberLabel(t.page, segs[t.taskIdx], segs[t.taskIdx + 1], minX, maxX);
+                            if (detected) {
+                                taskDisplay = `№${detected}`;
+                            }
+                        }
+                    }
+                    return `Стр.${t.page + 1} ${taskDisplay}`;
+                }).join(', ');
+                label = (isPend ? 'Выбор: ' : '→ ') + formatted;
+            } else if (isPend) {
+                label = 'Выберите задачу...';
+            }
+
+            const badge = document.createElement('div');
+            badge.className = 'mask-badge';
+            badge.innerText = label;
+            el.appendChild(badge);
+            ['n', 's', 'w', 'e'].forEach(dir => {
+                const handle = document.createElement('div');
+                handle.className = 'mask-handle ' + dir;
+                handle.addEventListener('mousedown', (ev) => {
+                    ev.preventDefault(); ev.stopPropagation();
+                    const startX = ev.clientX, startY = ev.clientY;
+                    const orig = { x: m.x, y: m.y, w: m.w, h: m.h };
+                    const minS = 10 / Math.min(w, h);
+                    let resized = false;
+                    const onMove = (mv) => {
+                        if (!resized) { resized = true; pushUndoState(); markManualEdit(); }
+                        const dx = (mv.clientX - startX) / w, dy = (mv.clientY - startY) / h;
+                        if (dir === 'e') m.w = Math.max(minS, Math.min(1 - orig.x, orig.w + dx));
+                        if (dir === 's') m.h = Math.max(minS, Math.min(1 - orig.y, orig.h + dy));
+                        if (dir === 'w') { const nx = Math.max(0, Math.min(orig.x + orig.w - minS, orig.x + dx)); m.w = orig.x + orig.w - nx; m.x = nx; }
+                        if (dir === 'n') { const ny = Math.max(0, Math.min(orig.y + orig.h - minS, orig.y + dy)); m.h = orig.y + orig.h - ny; m.y = ny; }
+                        el.style.left = (m.x * w) + 'px'; el.style.top = (m.y * h) + 'px';
+                        el.style.width = (m.w * w) + 'px'; el.style.height = (m.h * h) + 'px';
+                    };
+                    const onUp = () => {
+                        document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp);
+                        if (resized) saveLayoutToStorage();
+                    };
+                    document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp);
+                });
+                el.appendChild(handle);
+            });
+
+            el.addEventListener('mousedown', (e) => {
+                if (e.altKey || e.shiftKey || e.target.className.includes('mask-handle')) return;
+                e.preventDefault(); e.stopPropagation();
+                const startX = e.clientX, startY = e.clientY;
+                const origX = m.x, origY = m.y;
+                let moved = false;
+                const onMove = (mv) => {
+                    if (!moved && (Math.abs(mv.clientX - startX) > 3 || Math.abs(mv.clientY - startY) > 3)) {
+                        moved = true;
+                        pushUndoState();
+                        markManualEdit();
+                    }
+                    if (!moved) return;
+                    m.x = Math.max(0, Math.min(1 - m.w, origX + (mv.clientX - startX) / w));
+                    m.y = Math.max(0, Math.min(1 - m.h, origY + (mv.clientY - startY) / h));
+                    el.style.left = (m.x * w) + 'px'; el.style.top = (m.y * h) + 'px';
+                };
+                const onUp = () => {
+                    document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp);
+                    if (moved) {
+                        saveLayoutToStorage();
+                    } else {
+                        pendingMask = { pageIdx, maskId: m.id };
+                        showToast("Кликните по задаче для привязки/отвязки (Esc — отмена)", 'default', 0);
+                        refreshAllOverlays();
+                    }
+                };
+                document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp);
+            });
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (e.altKey) {
+                    pushUndoState();
+                    markManualEdit();
+                    pagesData[pageIdx].masks = pagesData[pageIdx].masks.filter(item => item.id !== m.id); 
+                    if (pendingMask && pendingMask.maskId === m.id) {
+                        pendingMask = null;
+                        hideToast();
+                    }
+                    refreshAllOverlays(); saveLayoutToStorage();
+                }
+            });
+            workspace.appendChild(el);
+        });
+    }
+
+    function renderCutLine(workspace, pageIdx, lineObj, height) {
+        const line = document.createElement('div');
+        line.className = 'cut-line';
+        line.style.top = (lineObj.ratio * height) + 'px';
+        workspace.appendChild(line);
+
+        makeElementDraggable(line, workspace, 'y', (newY) => {
+            lineObj.ratio = newY / height;
+            refreshAllOverlays();
+        });
+        line.addEventListener('click', (e) => {
+            if (e.altKey) {
+                e.stopPropagation();
+                pushUndoState();
+                markManualEdit();
+                pagesData[pageIdx].lines = pagesData[pageIdx].lines.filter(l => l.id !== lineObj.id);
+                line.remove(); refreshAllOverlays(); saveLayoutToStorage();
+            }
+        });
+    }
+
+    function makeElementDraggable(el, container, axis, onUpdate) {
+        el.addEventListener('mousedown', (e) => {
+            if (e.altKey || e.shiftKey) return;
+            e.preventDefault(); e.stopPropagation();
+            el.classList.add('dragging');
+            const rect = container.getBoundingClientRect();
+            let dragged = false;
+            const onMove = (ev) => {
+                if (!dragged) { dragged = true; pushUndoState(); markManualEdit(); }
+                if (axis === 'y') {
+                    let y = Math.max(0, Math.min(ev.clientY - rect.top, rect.height));
+                    el.style.top = y + 'px'; onUpdate(y);
+                } else {
+                    let x = Math.max(0, Math.min(ev.clientX - rect.left, rect.width));
+                    el.style.left = x + 'px'; onUpdate(x);
+                }
+            };
+            const onUp = () => {
+                el.classList.remove('dragging');
+                document.removeEventListener('mousemove', onMove);
+                document.removeEventListener('mouseup', onUp);
+                if (dragged) saveLayoutToStorage();
+            };
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onUp);
+        });
+    }
+
+    function isMaskOnlyUniformSegment(pIdx, topRatio, botRatio, minX, maxX) {
+        const p = pagesData[pIdx]; 
+        if (!p || !Array.isArray(p.masks) || !p.masks.length) return false;
+
+        const overlappingMasks = p.masks.filter(m =>
+            (m.x + m.w) > minX && m.x < maxX &&
+            (m.y + m.h) > topRatio && m.y < botRatio
+        );
+        if (!overlappingMasks.length) return false;
+
+        const segs = getPageSegments(p);
+        const segIdx = segs.findIndex((v, idx) => idx < segs.length - 1 && Math.abs(v - topRatio) < 1e-5 && Math.abs(segs[idx + 1] - botRatio) < 1e-5); 
+        if (segIdx !== -1 && overlappingMasks.some(m => Array.isArray(m.targets) && m.targets.some(t => t.page === pIdx && t.taskIdx === segIdx))) {
+            return false;
+        }
+
+        const info = pageAnalysisCache[pIdx]; 
+        if (!info || !info.rowRuns) return false;
+
+        const w = info.w, h = info.h;
+        const x0 = Math.max(0, Math.floor(minX * w));
+        const x1 = Math.min(w, Math.ceil(maxX * w));
+        const y0 = Math.max(0, Math.floor(topRatio * h));
+        const y1 = Math.min(h, Math.ceil(botRatio * h));
+        if (x1 - x0 <= 2 || y1 - y0 <= 2) return false;
+
+        const pad = 3;
+        const maskBoxes = p.masks.map(m => ({
+            x0: Math.floor(m.x * w) - pad,
+            y0: Math.floor(m.y * h) - pad,
+            x1: Math.ceil((m.x + m.w) * w) + pad,
+            y1: Math.ceil((m.y + m.h) * h) + pad
+        }));
+
+        for (let py = y0; py < y1; py++) {
+            const runs = info.rowRuns[py]; 
+            if (!runs || !runs.length) continue;
+            for (const r of runs) {
+                const segS = Math.max(x0, r.s);
+                const segE = Math.min(x1 - 1, r.e);
+                if (segE - segS + 1 < 3) continue;
+
+                let uncovered = 0;
+                for (let px = segS; px <= segE; px++) {
+                    const insideMask = maskBoxes.some(b => px >= b.x0 && px <= b.x1 && py >= b.y0 && py <= b.y1);
+                    if (!insideMask) {
+                        uncovered++;
+                        if (uncovered >= 3) return false;
+                    } else {
+                        uncovered = 0;
+                    }
+                }
+            }
+        }
+
+        return true;
+    }
+    function buildExportPlan() {
+        const tasks = []; 
+        const allMasks = []; 
+        pagesData.forEach((p, pIdx) => p.masks.forEach(m => allMasks.push({ ...m, srcPage: pIdx })));
+
+        for (let i = 0; i < pagesData.length; i++) {
+            const p = pagesData[i]; 
+            const minX = Math.min(p.left, p.right), maxX = Math.max(p.left, p.right);
+            const segs = getPageSegments(p);
+
+            for (let j = 0; j < segs.length - 1; j++) {
+                const taskTop = segs[j], taskBottom = segs[j + 1]; 
+                if (isSegmentExcluded(p, taskTop, taskBottom)) continue;
+                if (isMaskOnlyUniformSegment(i, taskTop, taskBottom, minX, maxX)) continue;
+
+                let finalBottom = taskBottom;
+                const linkedMasks = allMasks.filter(m =>
+                    Array.isArray(m.targets) && m.targets.some(t => t.page === i && t.taskIdx === j)
+                );
+                const inlineIds = new Set();
+                const extraParts = []; 
+
+                linkedMasks.forEach(m => {
+                    if (m.srcPage === i && m.y >= taskTop - 0.002 && m.y <= taskBottom + 0.002) {
+                        inlineIds.add(m.id);
+                        if (m.y + m.h > finalBottom) finalBottom = m.y + m.h;
+                    } else {
+                        extraParts.push({ pageIdx: m.srcPage, left: m.x, right: m.x + m.w, top: m.y, bottom: m.y + m.h, whiteRects: [] }); 
+                    }
+                });
+
+                const whiteRects = []; 
+                p.masks.forEach(m => {
+                    if (!inlineIds.has(m.id)) whiteRects.push({ x: m.x, y: m.y, w: m.w, h: m.h });
+                });
+                if (finalBottom > taskBottom + 0.002) {
+                    whiteRects.push({ x: minX, y: taskBottom, w: maxX - minX, h: finalBottom - taskBottom, cutOutMasks: linkedMasks.filter(m => inlineIds.has(m.id)) });
+                }
+
+                const mainPart = { pageIdx: i, left: minX, right: maxX, top: taskTop, bottom: finalBottom, whiteRects };
+                if (j === 0 && p.mergeWithPrev && tasks.length > 0) {
+                    const prev = tasks[tasks.length - 1];
+                    prev.bodyParts.push(mainPart);
+                    prev.extraParts.push(...extraParts);
+                } else {
+                    const useAutoAny = currentDetectMode !== 'numbers';
+                    const detectedNum = detectTaskNumberLabel(i, taskTop, taskBottom, minX, maxX, useAutoAny);
+                    tasks.push({ bodyParts: [mainPart], extraParts, taskLabel: detectedNum });
+                }
+            }
+        }
+
+        return tasks.map(t => {
+            const parts = [...t.bodyParts, ...t.extraParts];
+            parts.taskLabel = t.taskLabel;
+            return parts;
+        });
+    }
+
+    function drawWhiteRectsOnCanvas(ctx, whiteRects, cropX, cropY, vw, vh) {
+        ctx.fillStyle = '#ffffff';
+        whiteRects.forEach(r => {
+            if (!r.cutOutMasks) {
+                ctx.fillRect(r.x * vw - cropX, r.y * vh - cropY, r.w * vw, r.h * vh);
+            } else {
+                const temp = document.createElement('canvas');
+                temp.width = Math.ceil(r.w * vw); temp.height = Math.ceil(r.h * vh);
+                const tCtx = temp.getContext('2d');
+                tCtx.fillStyle = '#ffffff';
+                tCtx.fillRect(0, 0, temp.width, temp.height);
+                r.cutOutMasks.forEach(m => {
+                    tCtx.clearRect((m.x - r.x) * vw, (m.y - r.y) * vh, m.w * vw, m.h * vh);
+                });
+                ctx.drawImage(temp, r.x * vw - cropX, r.y * vh - cropY);
+            }
+        });
+    }
+
+    function getVerticalContentBounds(canvas, padPx) {
+        const w = canvas.width, h = canvas.height;
+        const data = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+        let topY = h, botY = 0;
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const idx = (y * w + x) * 4;
+                if (data[idx] < 245 || data[idx + 1] < 245 || data[idx + 2] < 245) {
+                    if (y < topY) topY = y;
+                    if (y > botY) botY = y;
+                    break;
+                }
+            }
+        }
+        if (topY > botY) return { top: 0, bottom: h };
+        return { top: Math.max(0, topY - padPx), bottom: Math.min(h, botY + padPx) };
+    }
+
+    document.getElementById('save-btn').addEventListener('click', async () => {
+        showExportToast("Подготовка PDF: 5%", 5, false);
+        await saveLayoutToStorage();
+        const plan = buildExportPlan();
+        const srcDoc = await PDFLib.PDFDocument.load(currentPdfBytes.slice());
+        const outDoc = await PDFLib.PDFDocument.create();
+        const pdf = await pdfjsLib.getDocument({ data: currentPdfBytes.slice() }).promise;
+        const pageCanvases = {};
+        const white = PDFLib.rgb(1, 1, 1);
+
+        const validItems = []; 
+        for (let pIdx = 0; pIdx < plan.length; pIdx++) {
+            const parts = plan[pIdx]; 
+            const pct = Math.round(10 + ((pIdx + 1) / Math.max(1, plan.length)) * 80);
+            showExportToast(`Обрезка и сжатие PDF: ${pct}%`, pct, false);
+            for (const item of parts) {
+
+                if (!pageCanvases[item.pageIdx]) {
+                    const page = await pdf.getPage(item.pageIdx + 1);
+                    const vp = page.getViewport({ scale: 3.0 });
+                    const c = document.createElement('canvas');
+                    c.width = vp.width; c.height = vp.height;
+                    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+                    pageCanvases[item.pageIdx] = c;
+                }
+                const srcC = pageCanvases[item.pageIdx];
+                const cX = Math.round(item.left * srcC.width), cY = Math.round(item.top * srcC.height);
+                const cW = Math.round((item.right - item.left) * srcC.width), cH = Math.round((item.bottom - item.top) * srcC.height);
+                if (cW <= 0 || cH <= 0) continue;
+
+                const probeC = document.createElement('canvas');
+                probeC.width = cW; probeC.height = cH;
+                const pCtx = probeC.getContext('2d', { willReadFrequently: true });
+                pCtx.drawImage(srcC, cX, cY, cW, cH, 0, 0, cW, cH);
+                drawWhiteRectsOnCanvas(pCtx, item.whiteRects, cX, cY, srcC.width, srcC.height);
+                const bounds = getVerticalContentBounds(probeC, 2);
+
+                const adjTop = item.top + (bounds.top / srcC.height);
+                const adjBottom = item.top + (bounds.bottom / srcC.height);
+                if (item.right <= item.left || adjTop >= adjBottom) continue;
+
+                validItems.push({ item, adjTop, adjBottom });
+            }
+        }
+
+        const pageIndices = validItems.map(v => v.item.pageIdx);
+        const copiedPages = pageIndices.length ? await outDoc.copyPages(srcDoc, pageIndices) : []; 
+
+        for (let k = 0; k < validItems.length; k++) {
+            const { item, adjTop, adjBottom } = validItems[k];
+            const copied = copiedPages[k];
+            const box = copied.getCropBox() || copied.getMediaBox();
+            const bx = box.x, by = box.y, width = box.width, height = box.height;
+
+            const l = bx + item.left * width;
+            const r = bx + item.right * width;
+            const t = by + (1 - adjTop) * height;
+            const b = by + (1 - adjBottom) * height;
+
+            item.whiteRects.forEach(wr => {
+                if (!wr.cutOutMasks) {
+                    copied.drawRectangle({
+                        x: bx + wr.x * width,
+                        y: by + (1 - wr.y - wr.h) * height,
+                        width: wr.w * width,
+                        height: wr.h * height,
+                        color: white
+                    });
+                } else {
+                    const yTop = by + (1 - wr.y) * height, yBot = by + (1 - wr.y - wr.h) * height;
+                    const sorted = [...wr.cutOutMasks].sort((a, b) => a.x - b.x);
+                    let curX = bx + wr.x * width;
+                    sorted.forEach(m => {
+                        const mL = bx + m.x * width, mR = bx + (m.x + m.w) * width;
+                        const mT = by + (1 - m.y) * height, mB = by + (1 - m.y - m.h) * height;
+                        if (mL > curX) copied.drawRectangle({ x: curX, y: yBot, width: mL - curX, height: yTop - yBot, color: white });
+                        if (yTop > mT) copied.drawRectangle({ x: mL, y: mT, width: mR - mL, height: yTop - mT, color: white });
+                        if (mB > yBot) copied.drawRectangle({ x: mL, y: yBot, width: mR - mL, height: mB - yBot, color: white });
+                        curX = Math.max(curX, mR);
+                    });
+                    const endX = bx + (wr.x + wr.w) * width;
+                    if (endX > curX) copied.drawRectangle({ x: curX, y: yBot, width: endX - curX, height: yTop - yBot, color: white });
+                }
+            });
+
+            copied.setCropBox(l, b, r - l, t - b);
+            copied.setMediaBox(l, b, r - l, t - b);
+            outDoc.addPage(copied);
+        }
+
+        showExportToast("Обрезка и сжатие PDF: 95%", 95, false);
+        const bytes = await outDoc.save({ useObjectStreams: true, addDefaultPage: false });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+        link.download = originalFileName + " (crop).pdf";
+        link.click();
+        showExportToast("Готово! PDF успешно сохранён.", 100, true);
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', async () => {
+        if (!pagesData.length) return;
+        pushUndoState('сброс настроек и разметки');
+        pendingMask = null;
+        hideToast();
+        setSliderLocked(false);
+
+        const hasText = !optNumbers.disabled;
+        const mode = hasText ? 'numbers' : 'indent';
+
+        currentNumPattern = 'dot';
+        numPatternSelect.value = currentNumPattern;
+        updateNumLeftUI(40);
+
+        currentIndentMode = 'first-line';
+        indentTypeSelect.value = currentIndentMode;
+
+        updateTopMarginUI(DEFAULT_TOP_MARGIN);
+        updateBottomMarginUI(DEFAULT_BOTTOM_MARGIN);
+        if (pageAnalysisCache.length > 0) {
+            let minTop = Infinity;
+            let minBot = Infinity;
+            for (let i = 0; i < pageAnalysisCache.length; i++) {
+                const pInfo = pageAnalysisCache[i]; 
+                if (!pInfo) continue;
+                const b = computeEffectiveBounds(pInfo);
+                minTop = Math.min(minTop, b.tB);
+                minBot = Math.min(minBot, pInfo.h - b.bB);
+            }
+            if (minTop !== Infinity) updateTopMarginUI(Math.max(6, Math.min(250, Math.round(minTop))));
+            if (minBot !== Infinity) updateBottomMarginUI(Math.max(6, Math.min(250, Math.round(minBot))));
+        }
+
+        updateSliderUI(DEFAULT_WHITE_STRIP);
+        updatePngNamingUI(hasText ? 'doc' : 'seq');
+        updateDetectModeUI(mode);
+
+
+        for (let pIdx = 0; pIdx < pagesData.length; pIdx++) {
+            const info = pageAnalysisCache[pIdx]; 
+            if (!info) continue;
+            const bounds = computeEffectiveBounds(info);
+            pagesData[pIdx] = { 
+                left: bounds.lB / info.w,
+                right: bounds.rB / info.w,
+                top: bounds.tB / info.h,
+                bottom: bounds.bB / info.h,
+                mergeWithPrev: false,
+                excludedCenters: [], 
+                lines: computeAutoCutsForPage(info, bounds),
+                masks: [] 
+            };
+        }
+
+        applyAutoCutsToAllPages(true);
+        await saveSettingsAndLayout();
+        showToast("Настройки и разметка сброшены.", 'default', 2400);
+    });
+
+
+    function sharpenTextCanvas(canvas) {
+        const whiteThreshold = 215;
+        const blackThreshold = 60;
+        const gamma = 0.9;
+
+        const ctx = canvas.getContext('2d');
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const d = imgData.data;
+        const range = Math.max(1, whiteThreshold - blackThreshold);
+
+        for (let i = 0; i < d.length; i += 4) {
+            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            if (lum >= whiteThreshold) {
+                d[i] = d[i + 1] = d[i + 2] = 255;
+            } else if (lum <= blackThreshold) {
+                d[i] = Math.max(0, d[i] - 35);
+                d[i + 1] = Math.max(0, d[i + 1] - 35);
+                d[i + 2] = Math.max(0, d[i + 2] - 35);
+            } else {
+                const norm = (lum - blackThreshold) / range;
+                const val = Math.round(Math.pow(norm, gamma) * 255);
+                d[i] = d[i + 1] = d[i + 2] = val;
+            }
+        }
+        ctx.putImageData(imgData, 0, 0);
+    }
+
+    document.getElementById('save-zip-btn').addEventListener('click', async () => {
+        showExportToast("Подготовка PNG: 5%", 5, false);
+        await saveLayoutToStorage();
+        const plan = buildExportPlan();
+        const zip = new JSZip();
+        const pdf = await pdfjsLib.getDocument({ data: currentPdfBytes.slice() }).promise;
+        const pageCanvases = {};
+        const usedNames = new Map();
+        const resolvedLabels = new Array(plan.length).fill(null);
+        const hasAnyRecognizedTask = plan.some(p => Boolean(p.taskLabel));
+
+        if (currentPngNamingMode === 'seq' || !hasAnyRecognizedTask) {
+            for (let idx = 0; idx < plan.length; idx++) {
+                resolvedLabels[idx] = String(idx + 1).padStart(3, '0');
+            }
+        } else {
+            let nextKnownLabel = null;
+            let streakCount = 0;
+
+            for (let idx = plan.length - 1; idx >= 0; idx--) {
+                if (plan[idx].taskLabel) {
+                    nextKnownLabel = plan[idx].taskLabel;
+                    resolvedLabels[idx] = nextKnownLabel;
+                    streakCount = 0;
+                } else if (nextKnownLabel !== null) {
+                    streakCount++;
+                    resolvedLabels[idx] = { type: 'before', base: nextKnownLabel, reversePos: streakCount };
+                } else {
+                    streakCount++;
+                    resolvedLabels[idx] = { type: 'last', reversePos: streakCount };
+                }
+            }
+
+            let currentTotal = 0;
+            for (let idx = 0; idx < plan.length; idx++) {
+                const item = resolvedLabels[idx];
+                if (item && typeof item === 'object') {
+                    if (currentTotal === 0) currentTotal = item.reversePos;
+                    const forwardPos = currentTotal - item.reversePos + 1;
+
+                    if (item.type === 'before') {
+                        resolvedLabels[idx] = currentTotal === 1
+                            ? `${item.base}_before`
+                            : `${item.base}_before_${forwardPos}`;
+                    } else {
+                        resolvedLabels[idx] = currentTotal === 1
+                            ? `last`
+                            : `last_${forwardPos}`;
+                    }
+                } else {
+                    currentTotal = 0;
+                }
+            }
+        }
+
+        for (let idx = 0; idx < plan.length; idx++) {
+            const pct = Math.round(10 + ((idx + 1) / Math.max(1, plan.length)) * 80);
+            showExportToast(`Рендер PNG и сборка ZIP: ${pct}%`, pct, false);
+            const slices = []; 
+
+            for (const item of plan[idx]) {
+                if (!pageCanvases[item.pageIdx]) {
+                    const page = await pdf.getPage(item.pageIdx + 1);
+                    const vp = page.getViewport({ scale: currentPngScale });
+                    const c = document.createElement('canvas');
+                    c.width = vp.width; c.height = vp.height;
+                    const pCtx = c.getContext('2d');
+                    pCtx.imageSmoothingEnabled = false;
+                    await page.render({ canvasContext: pCtx, viewport: vp }).promise;
+                    sharpenTextCanvas(c);
+                    pageCanvases[item.pageIdx] = c;
+                }
+                const srcC = pageCanvases[item.pageIdx];
+                const cX = Math.round(item.left * srcC.width), cY = Math.round(item.top * srcC.height);
+                const cW = Math.round((item.right - item.left) * srcC.width), cH = Math.round((item.bottom - item.top) * srcC.height);
+                if (cW <= 0 || cH <= 0) continue;
+
+                const sliceC = document.createElement('canvas');
+                sliceC.width = cW; sliceC.height = cH;
+                const sCtx = sliceC.getContext('2d');
+                sCtx.imageSmoothingEnabled = false;
+                sCtx.drawImage(srcC, cX, cY, cW, cH, 0, 0, cW, cH);
+                drawWhiteRectsOnCanvas(sCtx, item.whiteRects, cX, cY, srcC.width, srcC.height);
+                const bounds = getVerticalContentBounds(sliceC, 8);
+                slices.push({ sliceC, top: bounds.top, height: bounds.bottom - bounds.top });
+            }
+            if (!slices.length) continue;
+            const outC = document.createElement('canvas');
+            outC.width = Math.max(...slices.map(s => s.sliceC.width));
+            outC.height = slices.reduce((acc, s) => acc + s.height, 0);
+            const ctx = outC.getContext('2d');
+            ctx.imageSmoothingEnabled = false;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, outC.width, outC.height);
+            let curY = 0;
+            for (const s of slices) {
+                ctx.drawImage(s.sliceC, 0, s.top, s.sliceC.width, s.height, 0, curY, s.sliceC.width, s.height);
+                curY += s.height;
+            }
+            const blob = await new Promise(res => outC.toBlob(res, 'image/png'));
+            const rawLabel = resolvedLabels[idx];
+
+            const count = (usedNames.get(rawLabel) || 0) + 1;
+            usedNames.set(rawLabel, count);
+            const finalLabel = count > 1 ? `${rawLabel}_${count}` : rawLabel;
+
+            zip.file(`${originalFileName}_task_${finalLabel}.png`, blob);
+        }
+        showExportToast("Рендер PNG и сборка ZIP: 95%", 95, false);
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(await zip.generateAsync({ type: "blob" }));
+        link.download = originalFileName + "_tasks.zip";
+        link.click();
+        showExportToast("Готово! ZIP с PNG успешно сохранён.", 100, true);
+    });
+</script>
+</body>
+</html>

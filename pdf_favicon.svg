@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
+  <!-- Основа документа -->
+  <path d="M8 5C8 3.89543 8.89543 3 10 3H19L25 9V25C25 26.1046 24.1046 27 23 27H10C8.89543 27 8 26.1046 8 25V5Z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.2"/>
+  <path d="M19 3V9H25" fill="#CBD5E1"/>
+  
+  <!-- Линии обрезки (Crop) поверх документа -->
+  <path d="M4 11H21V28" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M11 4V21H28" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
