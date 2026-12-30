@@ -1722,8 +1722,12 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
     function applyAutoCutsToAllPages(updateCropBounds = false, useSliderMargins = false) {
         document.querySelectorAll('.workspace').forEach(ws => {
             const pIdx = parseInt(ws.dataset.pageIdx, 10);
-            const info = pageAnalysisCache[pIdx]; 
+            const info = pageAnalysisCache[pIdx];
             if (!info) return;
+
+            const canvas = ws.querySelector('canvas');
+            const curW = canvas ? (parseFloat(canvas.style.width) || info.w) : info.w;
+            const curH = canvas ? (parseFloat(canvas.style.height) || info.h) : info.h;
 
             const bounds = computeEffectiveBounds(info, useSliderMargins);
             if (updateCropBounds) {
@@ -1733,20 +1737,21 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
                 p.top = bounds.tB / info.h;
                 p.bottom = bounds.bB / info.h;
 
-                ws.querySelector('.crop-bound-x[data-prop="left"]').style.left = bounds.lB + 'px';
-                ws.querySelector('.crop-bound-x[data-prop="right"]').style.left = bounds.rB + 'px';
-                ws.querySelector('.crop-bound-y[data-prop="top"]').style.top = bounds.tB + 'px';
-                ws.querySelector('.crop-bound-y[data-prop="bottom"]').style.top = bounds.bB + 'px';
+                ws.querySelector('.crop-bound-x[data-prop="left"]').style.left = (p.left * curW) + 'px';
+                ws.querySelector('.crop-bound-x[data-prop="right"]').style.left = (p.right * curW) + 'px';
+                ws.querySelector('.crop-bound-y[data-prop="top"]').style.top = (p.top * curH) + 'px';
+                ws.querySelector('.crop-bound-y[data-prop="bottom"]').style.top = (p.bottom * curH) + 'px';
             }
 
             ws.querySelectorAll('.cut-line').forEach(el => el.remove());
             const newLines = computeAutoCutsForPage(info, bounds);
             pagesData[pIdx].lines = newLines;
-            pagesData[pIdx].excludedCenters = []; 
-            newLines.forEach(lineObj => renderCutLine(ws, pIdx, lineObj, info.h));
+            pagesData[pIdx].excludedCenters = [];
+            newLines.forEach(lineObj => renderCutLine(ws, pIdx, lineObj, curH));
         });
         refreshAllOverlays();
     }
+
 
     function bindSliderUndo(sliderEl, labelText) {
         let pendingSnap = null;
