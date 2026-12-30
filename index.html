@@ -24,7 +24,7 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
     <script src="libs/pdf-lib.min.js"></script>
     <script src="libs/jszip.min.js"></script>
     <script>
-        const siteOrigin = "https://" + "slicpdf." + "github." + "io/";
+        const siteOrigin = "https://slicpdf.github.io/";
         const ogUrl = document.createElement('meta');
         ogUrl.setAttribute('property', 'og:url');
         ogUrl.setAttribute('content', siteOrigin);
@@ -3955,7 +3955,7 @@ function applyLanguage(lang) {
 })();
 
 // --- Счётчик обработанных документов (Abacus) ---
-const ABACUS_BASE = "https://" + "abacus." + "jasoncameron." + "dev/";
+const ABACUS_BASE = "https://abacus.jasoncameron.dev/";
 const ABACUS_NS = "slicpdf_github_io_v1";
 const ABACUS_KEY = "downloads";
 
@@ -4011,7 +4011,7 @@ loadDownloadStats();
         }
         try {
             const formData = new FormData(form);
-            const endpoint = "https://" + "api." + "web3forms." + "com/" + "submit";
+            const endpoint = "https://api.web3forms.com/submit";
             const res = await fetch(endpoint, {
                 method: 'POST',
                 body: formData
