@@ -397,12 +397,215 @@
         }
         .fb-submit-btn:hover { background: #0077ed; }
         .fb-submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        #sp-top-bar {
+            position: fixed; top: 0; left: 0; right: 315px; height: 48px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid #e0e3e7;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            z-index: 95; display: none; align-items: center;
+            justify-content: space-between; gap: 10px;
+            padding: 0 14px; box-sizing: border-box;
+        }
+        body.has-settings-sidebar #sp-top-bar { display: flex; }
+        body.has-settings-sidebar .container { top: 48px !important; }
+        body.has-settings-sidebar .header .lang-switcher { display: none; }
+        #sp-top-bar button:focus, #sp-top-bar input:focus, #sp-top-bar select:focus,
+        #sp-font-popover button:focus, #sp-font-popover input:focus, #sp-font-popover select:focus {
+            outline: none !important; box-shadow: none !important;
+        }
+        .sp-tb-group { display: flex; align-items: center; gap: 6px; }
+        .sp-tb-sep { width: 1px; height: 20px; background: #e0e3e7; margin: 0 3px; }
+        .sp-page-nav { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: #3a3a3c; }
+        .sp-nav-arrow {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 26px; height: 28px; padding: 0; border: none; border-radius: 6px;
+            background: transparent; color: #3a3a3c; cursor: pointer;
+            transition: background-color 0.15s, color 0.15s;
+        }
+        .sp-nav-arrow:hover { background: #f2f2f7; color: #1d1d1f; }
+        #sp-page-input {
+            -moz-appearance: textfield; appearance: textfield;
+            width: 36px; height: 26px; text-align: center;
+            border: 1px solid transparent; border-radius: 6px;
+            background: #f2f2f7; font-size: 13px; font-weight: 600; color: #1d1d1f;
+            font-variant-numeric: tabular-nums; transition: border-color 0.15s, background-color 0.15s;
+        }
+        #sp-page-input::-webkit-inner-spin-button,
+        #sp-page-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        #sp-page-input:hover { background: #e8e8ed; }
+        #sp-page-input:focus { background: #ffffff; border-color: #0071e3; }
+        .sp-page-total-wrap { font-size: 13px; color: #6e6e73; font-weight: 500; user-select: none; }
+        .sp-tb-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            height: 32px; padding: 0 11px; border-radius: 8px;
+            border: 1px solid #e0e3e7; background: #ffffff;
+            color: #1d1d1f; font-size: 12.5px; font-weight: 500;
+            cursor: pointer; user-select: none; white-space: nowrap;
+            transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+        }
+        .sp-tb-btn:hover:not(:disabled) { background: #f5f5f7; border-color: #c7c7cc; }
+        .sp-tb-btn.active { background: #eef6ff; border-color: #b8daff; color: #0071e3; }
+        .sp-tb-btn[data-sp-tool="delete"].active { background: #fff1f0; border-color: #ffccc7; color: #ff3b30; }
+        .sp-tb-btn.sp-icon-only { width: 32px; padding: 0; }
+        .sp-tb-btn:disabled { opacity: 0.38; cursor: default; }
+        .sp-zoom-box { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #1d1d1f; }
+        #sp-zoom-slider { width: 92px; cursor: pointer; margin: 0; }
+        #sp-zoom-val {
+            min-width: 40px; text-align: center; font-weight: 600; color: #0071e3;
+            font-variant-numeric: tabular-nums; cursor: pointer; padding: 3px 4px;
+            border-radius: 6px; transition: background-color 0.15s;
+        }
+        #sp-zoom-val:hover { background: #eef6ff; }
+        #sp-top-lang {
+            height: 30px; padding: 0 8px; border-radius: 7px;
+            border: 1px solid #e0e3e7; background: #f9f9fb;
+            font-size: 12.5px; font-weight: 600; color: #1d1d1f; cursor: pointer;
+        }
+        body.has-settings-sidebar .page-wrapper {
+            background: transparent; box-shadow: none; border-radius: 0;
+            padding: 0; margin-bottom: 22px;
+        }
+        body.has-settings-sidebar .page-title {
+            font-size: 14px; font-weight: 600; color: #1f1f1f; margin-bottom: 6px;
+        }
+        body.has-settings-sidebar .workspace canvas {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        .workspace.sp-tool-mask { cursor: crosshair; }
+        .workspace.sp-tool-text { cursor: text; }
+        .workspace.sp-tool-delete .cut-line:hover::after { border-top-width: 3px; }
+        .workspace.sp-tool-delete .img-mask:hover,
+        .workspace.sp-tool-delete .sp-text-item:hover {
+            border-color: #ff3b30 !important; background-color: rgba(255, 59, 48, 0.14) !important;
+        }
+        .sp-text-item {
+            position: absolute; z-index: 16; box-sizing: border-box;
+            padding: 2px 5px; border: 1.5px dashed transparent; border-radius: 4px;
+            cursor: move; line-height: 1.25; white-space: pre-wrap;
+            user-select: none; -webkit-user-select: none;
+        }
+        .sp-text-item:hover, .sp-text-item.selected { border-color: #0071e3; }
+        .sp-text-editor {
+            position: absolute; z-index: 25; box-sizing: border-box;
+            padding: 2px 5px; border: 1.5px solid #0071e3; border-radius: 4px;
+            line-height: 1.25; resize: none; outline: none; overflow: hidden;
+            white-space: pre;
+        }
+        #sp-font-popover {
+            position: fixed; z-index: 9998; display: none;
+            align-items: center; gap: 5px; padding: 6px 8px;
+            background: #ffffff; border: 1px solid #d2d2d7; border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16); font-size: 12px;
+        }
+        #sp-font-popover.visible { display: flex; }
+        #sp-font-popover select, #sp-font-popover input[type="number"] {
+            height: 26px; border: 1px solid #d2d2d7; border-radius: 6px;
+            padding: 0 6px; font-size: 12px; background: #fff;
+        }
+        #sp-font-popover input[type="number"] { width: 46px; }
+        .sp-style-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            height: 26px; min-width: 26px; padding: 0 7px; border-radius: 6px;
+            border: 1px solid #d2d2d7; background: #ffffff; color: #1d1d1f;
+            font-size: 13px; cursor: pointer; user-select: none;
+        }
+        .sp-style-btn:hover { background: #f5f5f7; }
+        .sp-style-btn.active { background: #eef6ff; border-color: #0071e3; color: #0071e3; }
+        .sp-italic-glyph {
+            font-family: 'Times New Roman', Georgia, serif;
+            font-style: italic; font-size: 15px; line-height: 1;
+        }
+        .sp-colors { display: inline-flex; align-items: center; gap: 4px; padding: 0 2px; }
+        .sp-swatch {
+            width: 18px; height: 18px; border-radius: 50%; padding: 0;
+            border: 1.5px solid rgba(0, 0, 0, 0.18); cursor: pointer;
+            box-sizing: border-box; transition: transform 0.1s;
+        }
+        .sp-swatch:hover { transform: scale(1.1); }
+        .sp-swatch.active { box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px #0071e3; }
+
 
 
     </style>
 </head>
 
 <body>
+<header id="sp-top-bar">
+    <div class="sp-tb-group">
+        <div class="sp-page-nav" data-i18n-tip="tip_tb_pages" data-tip="Навигация по страницам документа: стрелки или ввод номера страницы.">
+            <button type="button" id="sp-prev-page" class="sp-nav-arrow" aria-label="Previous page">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+            </button>
+            <button type="button" id="sp-next-page" class="sp-nav-arrow" aria-label="Next page">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <input type="number" id="sp-page-input" min="1" value="1">
+            <span class="sp-page-total-wrap">/ <span id="sp-page-total">1</span></span>
+        </div>
+        <div class="sp-tb-sep"></div>
+        <button type="button" class="sp-tb-btn sp-icon-only active" data-sp-tool="select" data-i18n-tip="tip_tb_select" data-tip="Курсор: выделение и перетаскивание границ, линий, масок и текста.">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M5.5 3.2L19.2 12.1L12.6 13.8L15.7 20.1L13.3 21.3L10.2 14.9L5.5 18.8V3.2Z"/></svg>
+        </button>
+        <button type="button" class="sp-tb-btn" data-sp-tool="mask" data-i18n-tip="tip_tb_mask" data-tip="Маска (Shift + тянуть): выделение рисунка для привязки к задаче или ластика.">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.5"/></svg>
+            <span data-i18n="tb_mask">Маска</span>
+        </button>
+        <button type="button" class="sp-tb-btn" data-sp-tool="text" data-i18n-tip="tip_tb_text" data-tip="Текст (клавиша T): кликните по странице, чтобы добавить надпись.">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="9" y1="20" x2="15" y2="20"/></svg>
+            <span data-i18n="tb_text">Текст</span>
+        </button>
+        <button type="button" class="sp-tb-btn" data-sp-tool="delete" data-i18n-tip="tip_tb_delete" data-tip="Удаление (или Alt + клик): удаляет линию разреза, маску, текст или исключает задачу.">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="5.7" y1="5.7" x2="18.3" y2="18.3"/></svg>
+            <span data-i18n="tb_delete">Удаление</span>
+        </button>
+        <div class="sp-tb-sep"></div>
+        <button type="button" id="sp-undo-btn" class="sp-tb-btn sp-icon-only" disabled data-i18n-tip="tip_tb_undo" data-tip="Отменить последнее действие (Ctrl+Z).">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        </button>
+        <button type="button" id="sp-redo-btn" class="sp-tb-btn sp-icon-only" disabled data-i18n-tip="tip_tb_redo" data-tip="Повторить отменённое действие (Ctrl+Shift+Z).">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+        </button>
+    </div>
+    <div class="sp-tb-group">
+        <div class="sp-zoom-box">
+            <label for="sp-zoom-slider" data-i18n="tb_zoom" data-i18n-tip="tip_tb_zoom" data-tip="Масштаб отображения страниц в окне редактирования. Не влияет на качество экспорта.">Масштаб:</label>
+            <input type="range" id="sp-zoom-slider" min="0.25" max="2.00" step="0.01" value="1.00">
+            <span id="sp-zoom-val" data-i18n-tip="tip_tb_zoom_reset" data-tip="Нажмите, чтобы вернуть масштаб 100%.">100%</span>
+            <button type="button" id="sp-fit-width-btn" class="sp-tb-btn sp-icon-only" data-i18n-tip="tip_tb_fit_width" data-tip="Подогнать масштаб по ширине страницы.">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="5" x2="3" y2="19"/><line x1="21" y1="5" x2="21" y2="19"/><polyline points="9 9 6 12 9 15"/><polyline points="15 9 18 12 15 15"/><line x1="6" y1="12" x2="18" y2="12"/></svg>
+            </button>
+            <button type="button" id="sp-fit-page-btn" class="sp-tb-btn sp-icon-only" data-i18n-tip="tip_tb_fit_page" data-tip="Вместить текущую страницу целиком по высоте.">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="3" x2="19" y2="3"/><line x1="5" y1="21" x2="19" y2="21"/><polyline points="9 9 12 6 15 9"/><polyline points="9 15 12 18 15 15"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="sp-tb-sep"></div>
+        <select id="sp-top-lang" aria-label="Language" data-i18n-tip="tip_tb_lang" data-tip="Язык интерфейса.">
+            <option value="ru">RU</option>
+            <option value="en">EN</option>
+        </select>
+    </div>
+</header>
+<div id="sp-font-popover">
+    <select id="sp-ff-select" data-i18n-tip="tip_font_family" data-tip="Гарнитура шрифта">
+        <option value="Arial, Helvetica, sans-serif">Arial / Sans</option>
+        <option value="'Times New Roman', Times, serif">Times New Roman</option>
+        <option value="'Courier New', Courier, monospace">Courier New</option>
+    </select>
+    <input type="number" id="sp-fs-input" min="8" max="72" value="16" data-i18n-tip="tip_font_size" data-tip="Размер шрифта (px)">
+    <button type="button" id="sp-fb-btn" class="sp-style-btn" data-i18n-tip="tip_font_bold" data-tip="Полужирный"><b>B</b></button>
+    <button type="button" id="sp-fi-btn" class="sp-style-btn" data-i18n-tip="tip_font_italic" data-tip="Курсив"><span class="sp-italic-glyph">I</span></button>
+    <button type="button" id="sp-fu-btn" class="sp-style-btn" data-i18n-tip="tip_font_underline" data-tip="Подчёркнутый"><u>U</u></button>
+    <div class="sp-colors" data-i18n-tip="tip_font_color" data-tip="Цвет текста">
+        <button type="button" class="sp-swatch active" data-color="#1d1d1f" style="background:#1d1d1f"></button>
+        <button type="button" class="sp-swatch" data-color="#ff3b30" style="background:#ff3b30"></button>
+        <button type="button" class="sp-swatch" data-color="#0071e3" style="background:#0071e3"></button>
+        <button type="button" class="sp-swatch" data-color="#28a745" style="background:#28a745"></button>
+        <button type="button" class="sp-swatch" data-color="#ff9500" style="background:#ff9500"></button>
+    </div>
+    <button type="button" id="sp-fbg-btn" class="sp-style-btn active" data-i18n="tb_white_bg" data-i18n-tip="tip_font_bg" data-tip="Белая подложка под текстом (позволяет перекрыть исходный текст на странице)">Белый фон</button>
+</div>
+
 <div class="container">
     <div class="header" id="drop-zone">
         <select id="lang-select" class="lang-switcher" aria-label="Language">
@@ -463,10 +666,10 @@
             <div class="instructions-title" data-i18n="inst_title">Инструкция</div>
             <ul id="instructions-list">
                 <li><b>Синие линии по краям:</b> перетаскивайте для обрезки полей (в настройках можно установить значения полей для всех страниц).</li>
-                <li><b>Красные линии разреза:</b> <b>Двойной клик</b> — добавить линию; перетаскивание — сдвинуть; <b>Alt (Option) + клик</b> — удалить.</li>
-                <li><b>Исключение задач:</b> <b>Alt (Option) + клик</b> по области задачи — исключить из экспорта (красная штриховка); повторный <b>Alt + клик</b> — вернуть.</li>
-                <li><b>Продолжение предыдущей задачи:</b> Наведите курсор на первую задачу (со 2-й стр.), чтобы приклеить её к последней задаче предыдущей страницы. Повторное нажатие отменяет привязку.</li>
-                <li><b>Зелёные маски картинок:</b> зажмите <b>Shift + тяните мышью</b>, чтобы выделить рисунок, затем кликните по задаче — маска сразу привяжется. Если не выбирать задачу (нажать <b>Esc</b> или кликнуть мимо), маска останется с пометкой <b>«Ластик»</b> и сотрёт выделенную область при экспорте. <b>Кликните по маске</b>, чтобы привязать её к задаче, добавить ещё одну задачу или снять привязку кликом по подсвеченной зелёной области. <b>Alt + клик</b> — удалить маску.</li>
+                <li><b>Красные линии разреза:</b> <b>Двойной клик</b> — добавить линию; перетаскивание — сдвинуть; инструментом <b>«Удаление»</b> или <b>Alt (Option) + клик</b> — удалить.</li>
+                <li><b>Исключение задач:</b> клик инструментом <b>«Удаление»</b> или <b>Alt (Option) + клик</b> по области задачи — исключить из экспорта (красная штриховка); повторный клик — вернуть.</li>
+                <li><b>Продолжение предыдущей задачи:</b> наведите курсор на первую задачу (со 2-й стр.), чтобы приклеить её к последней задаче предыдущей страницы. Повторное нажатие отменяет привязку.</li>
+                <li><b>Зелёные маски картинок:</b> выберите инструмент <b>«Маска»</b> (или зажмите <b>Shift</b>) и выделите рисунок мышью, затем кликните по задаче — маска сразу привяжется. Если не выбирать задачу (нажать <b>Esc</b> или кликнуть мимо), маска останется с пометкой <b>«Ластик»</b> и сотрёт выделенную область при экспорте. <b>Кликните по маске</b>, чтобы привязать её к задаче, добавить ещё одну задачу или снять привязку кликом по подсвеченной зелёной области. Инструментом <b>«Удаление»</b> или <b>Alt + клик</b> — удалить маску.</li>
             </ul>
         </div>
         <label class="file-input-label" id="file-input-label">
@@ -652,6 +855,24 @@
     let currentNumPattern = 'dot';
     let currentNumLeftTol = 40;
     let currentIndentMode = 'first-line';
+    let currentViewZoom = 1.0;
+    let activeTool = 'select';
+    let isDraggingText = false;
+    let shiftMaskActive = false;
+    let fontPrefs = {
+        family: 'Arial, Helvetica, sans-serif',
+        size: 16,
+        color: '#1d1d1f',
+        bold: false,
+        italic: false,
+        underline: false,
+        whiteBg: true
+    };
+    const DELETE_CURSOR_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://` + `www.` + `w3.` + `org/` + `2000/` + `svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23ff3b30' stroke-width='2.2'%3E%3Ccircle cx='12' cy='12' r='9' fill='white' fill-opacity='0.85'/%3E%3Cline x1='5.6' y1='5.6' x2='18.4' y2='18.4'/%3E%3C/svg%3E") 10 10, not-allowed`;
+    let activeTextRef = null;
+    let isEditingText = false;
+    const isDeleteAction = (e) => Boolean(e && (e.altKey || activeTool === 'delete'));
+
 
     const DB_NAME = "PdfSplitterLayoutsDB";
     const STORE_NAME = "layouts";
@@ -774,6 +995,9 @@
                     if (el.closest('.settings-sidebar') && !el.classList.contains('sb-header-reset-btn')) {
                         tipBox.style.top = Math.max(8, Math.min(window.innerHeight - tipRect.height - 8, rect.top + (rect.height - tipRect.height) / 2)) + 'px';
                         tipBox.style.left = Math.max(8, rect.left - tipRect.width - 10) + 'px';
+                    } else if (el.closest('#sp-top-bar')) {
+                        tipBox.style.top = (rect.bottom + 8) + 'px';
+                        tipBox.style.left = Math.max(8, Math.min(window.innerWidth - 315 - tipRect.width - 8, rect.left + rect.width / 2 - tipRect.width / 2)) + 'px';
                     } else {
                         tipBox.style.top = Math.min(window.innerHeight - tipRect.height - 8, rect.bottom + 8) + 'px';
                         tipBox.style.left = Math.max(8, Math.min(window.innerWidth - tipRect.width - 8, rect.right - tipRect.width)) + 'px';
@@ -839,6 +1063,98 @@
 
     function markManualEdit() { if (!isManualEdited) setSliderLocked(true); }
 
+    function updateUndoRedoButtons() {
+        const uBtn = document.getElementById('sp-undo-btn');
+        const rBtn = document.getElementById('sp-redo-btn');
+        if (uBtn) uBtn.disabled = undoStack.length === 0;
+        if (rBtn) rBtn.disabled = redoStack.length === 0;
+    }
+
+    function setActiveTool(tool) {
+        activeTool = tool;
+        document.querySelectorAll('[data-sp-tool]').forEach(b => {
+            b.classList.toggle('active', b.dataset.spTool === tool);
+        });
+        document.querySelectorAll('.workspace').forEach(ws => {
+            ws.classList.toggle('sp-tool-mask', tool === 'mask');
+            ws.classList.toggle('sp-tool-text', tool === 'text');
+            ws.classList.toggle('sp-tool-delete', tool === 'delete');
+            ws.style.cursor = tool === 'delete' ? DELETE_CURSOR_SVG : '';
+            ws.querySelectorAll('.cut-line, .img-mask, .sp-text-item').forEach(el => {
+                el.style.cursor = tool === 'delete' ? DELETE_CURSOR_SVG : '';
+            });
+        });
+        if (tool !== 'text') closeFontPopover();
+    }
+
+    function computeFitPageZoom(pageIdx = 0) {
+        const info = pageAnalysisCache[pageIdx] || pageAnalysisCache[0];
+        const cEl = document.querySelector('.container');
+        if (!info || !cEl) return 0.75;
+        const availW = Math.max(200, cEl.clientWidth - 40);
+        const availH = Math.max(200, cEl.clientHeight - 36);
+        const raw = Math.min(availW / info.w, availH / info.h);
+        return Math.max(0.25, Math.min(2.00, Math.floor(raw * 100) / 100));
+    }
+
+    function getUiLabelScale(pageIdx = 0) {
+        const threshold = computeFitPageZoom(pageIdx);
+        if (viewZoom >= threshold - 0.005) return 1;
+        return Math.max(0.45, viewZoom / threshold);
+    }
+
+    function applyViewZoom(zoom, saveProfile = false) {
+        viewZoom = Math.max(0.25, Math.min(2.00, Number(zoom) || 1.0));
+        const slider = document.getElementById('sp-zoom-slider');
+        const valEl = document.getElementById('sp-zoom-val');
+        if (slider) slider.value = viewZoom.toFixed(2);
+        if (valEl) valEl.textContent = Math.round(viewZoom * 100) + '%';
+
+        document.querySelectorAll('.page-wrapper').forEach(wrapper => {
+            const ws = wrapper.querySelector('.workspace');
+            if (!ws) return;
+            const pIdx = parseInt(ws.dataset.pageIdx, 10);
+            const info = pageAnalysisCache[pIdx];
+            const p = pagesData[pIdx];
+            const canvas = ws.querySelector('canvas');
+            if (!info || !p || !canvas) return;
+
+            const fontScale = getUiLabelScale(pIdx);
+            const titleEl = wrapper.querySelector('.page-title');
+            if (titleEl) {
+                titleEl.style.fontSize = (14 * fontScale).toFixed(2) + 'px';
+                titleEl.style.marginBottom = Math.max(3, Math.round(6 * fontScale)) + 'px';
+            }
+
+            const w = Math.round(info.w * viewZoom);
+            const h = Math.round(info.h * viewZoom);
+            canvas.style.width = w + 'px';
+            canvas.style.height = h + 'px';
+
+            ws.querySelector('.crop-bound-x[data-prop="left"]').style.left = (p.left * w) + 'px';
+            ws.querySelector('.crop-bound-x[data-prop="right"]').style.left = (p.right * w) + 'px';
+            ws.querySelector('.crop-bound-y[data-prop="top"]').style.top = (p.top * h) + 'px';
+            ws.querySelector('.crop-bound-y[data-prop="bottom"]').style.top = (p.bottom * h) + 'px';
+
+            const cutEls = ws.querySelectorAll('.cut-line');
+            p.lines.forEach((lineObj, idx) => {
+                if (cutEls[idx]) cutEls[idx].style.top = (lineObj.ratio * h) + 'px';
+            });
+
+            const mergeBtn = ws.querySelector('.merge-btn');
+            if (mergeBtn) {
+                mergeBtn.style.fontSize = (12 * fontScale).toFixed(2) + 'px';
+                mergeBtn.style.padding = `${(5 * fontScale).toFixed(1)}px ${(11 * fontScale).toFixed(1)}px`;
+                mergeBtn.style.borderRadius = (8 * fontScale).toFixed(1) + 'px';
+            }
+        });
+
+        refreshAllOverlays();
+        if (activeTextRef) positionFontPopover();
+        if (saveProfile) saveProfileToStorage();
+    }
+
+
     function formatTaskDisplayNum(pIdx, tIdx) {
         const p = pagesData[pIdx]; 
         if (!p) return `[№${tIdx + 1}]`;
@@ -873,6 +1189,9 @@
             }
             if (a.masks.length > b.masks.length) return `${t('hist_add_mask')} (${pg})`;
             if (a.masks.length < b.masks.length) return `${t('hist_del_mask')} (${pg})`;
+            if ((a.texts?.length || 0) > (b.texts?.length || 0)) return `${t('hist_add_text')} (${pg})`;
+            if ((a.texts?.length || 0) < (b.texts?.length || 0)) return `${t('hist_del_text')} (${pg})`;
+            if (JSON.stringify(a.texts || []) !== JSON.stringify(b.texts || [])) return `${t('hist_edit_text')} (${pg})`;
 
             for (let m = 0; m < a.masks.length; m++) {
                 const bm = b.masks[m], am = a.masks[m]; 
@@ -907,6 +1226,8 @@
         if (s.pngNamingMode) updatePngNamingUI(s.pngNamingMode);
         if (typeof s.pngScale === 'number') updateScaleUI(s.pngScale);
         if (s.detectMode) updateDetectModeUI(s.detectMode);
+        if (typeof s.viewZoom === 'number') applyViewZoom(s.viewZoom, false);
+        if (s.fontPrefs) fontPrefs = { ...fontPrefs, ...s.fontPrefs };
     }
 
     function getCurrentStateSnapshot(actionLabel = null) {
@@ -921,7 +1242,8 @@
     function pushUndoState(actionLabel = null) {
         undoStack.push(getCurrentStateSnapshot(actionLabel));
         if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
-        redoStack = []; 
+        redoStack = [];
+        updateUndoRedoButtons();
     }
 
     function applyHistorySnapshot(snapshot, direction, fixedLabel = null) {
@@ -954,6 +1276,7 @@
         const rawLabel = fixedLabel || snapshot.actionLabel;
         const desc = rawLabel ? t(rawLabel) : describeHistoryDiff(pagesData, beforePages);
         const prefix = direction === 'redo' ? t('hist_redone') : t('hist_undone');
+        updateUndoRedoButtons();
         showToast(`${prefix}: ${desc}.`, 'default', 2800);
         return desc;
     }
@@ -979,7 +1302,14 @@
     }
 
     document.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+        const tag = document.activeElement?.tagName;
+        const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable;
+        if (e.key === 'Shift' && activeTool === 'select' && !isTyping) {
+            shiftMaskActive = true;
+            setActiveTool('mask');
+            return;
+        }
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && !isTyping) {
             if (!e.shiftKey && e.code === 'KeyZ') {
                 e.preventDefault();
                 undoLastAction();
@@ -991,10 +1321,26 @@
                 return;
             }
         }
-        if (e.key === 'Escape' && pendingMask) {
-            pendingMask = null;
-            refreshAllOverlays();
-            hideToast();
+        if (!e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyT' && !isTyping) {
+            e.preventDefault();
+            setActiveTool(activeTool === 'text' ? 'select' : 'text');
+            return;
+        }
+        if (e.key === 'Escape' && !isTyping) {
+            if (pendingMask) {
+                pendingMask = null;
+                refreshAllOverlays();
+                hideToast();
+            }
+            if (activeTextCtx) deselectTextBlock();
+            if (activeTool !== 'select') setActiveTool('select');
+        }
+    });
+
+    document.addEventListener('keyup', (e) => {
+        if (e.key === 'Shift' && shiftMaskActive) {
+            shiftMaskActive = false;
+            setActiveTool('select');
         }
     });
 
@@ -1042,7 +1388,9 @@
             numLeftTol: currentNumLeftTol,
             indentMode: currentIndentMode,
             pngNamingMode: currentPngNamingMode,
-            pngScale: currentPngScale
+            pngScale: currentPngScale,
+            viewZoom: viewZoom,
+            fontPrefs: { ...fontPrefs }
         };
     }
 
@@ -1557,6 +1905,9 @@
             currentIndentMode = cfg.indentMode || 'first-line';
             indentTypeSelect.value = currentIndentMode;
 
+            viewZoom = typeof savedProfile.viewZoom === 'number' ? savedProfile.viewZoom : 1.0;
+            if (savedProfile.fontPrefs) fontPrefs = { ...fontPrefs, ...savedProfile.fontPrefs };
+
             updateTopMarginUI(initialTop);
             updateBottomMarginUI(initialBottom);
             updateSliderUI(initialStrip);
@@ -1634,6 +1985,13 @@
                 if (!initialLocked && (!savedPages || !isNewProfile)) {
                     applyAutoCutsToAllPages(hasCustomMargins, hasCustomMargins);
                 }
+
+                document.getElementById('sp-page-total').textContent = pdf.numPages;
+                document.getElementById('sp-page-input').value = 1;
+                setActiveTool('select');
+                applyViewZoom(viewZoom, false);
+
+                updateUndoRedoButtons();
 
                 if (isNewProfile) {
                     await saveProfileToStorage();
@@ -1863,12 +2221,13 @@
                 lines: (saved.lines || []).map(l => ({ id: l.id, ratio: l.ratio })), 
                 masks: (saved.masks || []).map(m => { 
                     const targets = Array.isArray(m.targets)
-                        ? m.targets.map(t => ({ page: t.page, taskIdx: t.taskIdx }))
+                        ? m.targets.map(tgt => ({ page: tgt.page, taskIdx: tgt.taskIdx }))
                         : (m.targetPage !== null && m.targetPage !== undefined
                             ? [{ page: m.targetPage, taskIdx: m.targetTaskIdx }]
                             : []); 
                     return { id: m.id, x: m.x, y: m.y, w: m.w, h: m.h, targets };
-                })
+                }),
+                texts: (saved.texts || []).map(tx => ({ ...tx }))
             });
         } else {
             pagesData.push({
@@ -1876,7 +2235,8 @@
                 mergeWithPrev: false,
                 excludedCenters: [], 
                 lines: computeAutoCutsForPage(info, bounds),
-                masks: [] 
+                masks: [],
+                texts: []
             });
         }
         initPageWorkspace(workspace, pageNum - 1, h, w, lB, rB, tB, bB);
@@ -1929,6 +2289,7 @@
     }
 
     function initPageWorkspace(workspace, pageIdx, height, width, left, right, top, bottom) {
+        const canvasEl = workspace.querySelector('canvas');
         [
             { cls: 'crop-bound-x', prop: 'left', axis: 'x', pos: left, dim: width },
             { cls: 'crop-bound-x', prop: 'right', axis: 'x', pos: right, dim: width },
@@ -1941,7 +2302,10 @@
             el.style[cfg.axis === 'x' ? 'left' : 'top'] = cfg.pos + 'px';
             workspace.appendChild(el);
             makeElementDraggable(el, workspace, cfg.axis, (val) => {
-                pagesData[pageIdx][cfg.prop] = val / cfg.dim;
+                const curDim = cfg.axis === 'x'
+                    ? (parseFloat(canvasEl.style.width) || cfg.dim)
+                    : (parseFloat(canvasEl.style.height) || cfg.dim);
+                pagesData[pageIdx][cfg.prop] = val / curDim;
                 refreshAllOverlays();
             });
         });
@@ -1987,15 +2351,22 @@
 
         let drawingMask = null;
         let ignoreNextClick = false;
+        const canvasEl = workspace.querySelector('canvas');
+        const getCurSize = () => ({
+            w: parseFloat(canvasEl.style.width) || width,
+            h: parseFloat(canvasEl.style.height) || height
+        });
 
         workspace.addEventListener('mousemove', (e) => {
+            if (isDraggingText) return;
+            const { w: curW, h: curH } = getCurSize();
             const rect = workspace.getBoundingClientRect();
-            const x = Math.max(0, Math.min(e.clientX - rect.left, width));
-            const y = Math.max(0, Math.min(e.clientY - rect.top, height));
+            const x = Math.max(0, Math.min(e.clientX - rect.left, curW));
+            const y = Math.max(0, Math.min(e.clientY - rect.top, curH));
 
             const p = pagesData[pageIdx];
             const segs = getPageSegments(p);
-            const rY = y / height, rX = x / width;
+            const rY = y / curH, rX = x / curW;
             const minX = Math.min(p.left, p.right), maxX = Math.max(p.left, p.right);
 
             const mergeBtn = workspace.querySelector('.merge-btn');
@@ -2007,8 +2378,8 @@
 
             if (drawingMask) {
                 drawingMask.curX = x; drawingMask.curY = y;
-                const l = Math.min(drawingMask.startX, x), t = Math.min(drawingMask.startY, y);
-                drawingMask.el.style.left = l + 'px'; drawingMask.el.style.top = t + 'px';
+                const boxLeft = Math.min(drawingMask.startX, x), boxTop = Math.min(drawingMask.startY, y);
+                drawingMask.el.style.left = boxLeft + 'px'; drawingMask.el.style.top = boxTop + 'px';
                 drawingMask.el.style.width = Math.abs(x - drawingMask.startX) + 'px';
                 drawingMask.el.style.height = Math.abs(y - drawingMask.startY) + 'px';
                 return;
@@ -2023,10 +2394,10 @@
                 }
                 if (foundIdx !== -1) {
                     hoverBox.style.display = 'block';
-                    hoverBox.style.left = (minX * width) + 'px';
-                    hoverBox.style.width = ((maxX - minX) * width) + 'px';
-                    hoverBox.style.top = (segs[foundIdx] * height) + 'px';
-                    hoverBox.style.height = ((segs[foundIdx + 1] - segs[foundIdx]) * height) + 'px';
+                    hoverBox.style.left = (minX * curW) + 'px';
+                    hoverBox.style.width = ((maxX - minX) * curW) + 'px';
+                    hoverBox.style.top = (segs[foundIdx] * curH) + 'px';
+                    hoverBox.style.height = ((segs[foundIdx + 1] - segs[foundIdx]) * curH) + 'px';
                 } else { hoverBox.style.display = 'none'; }
             } else { hoverBox.style.display = 'none'; }
         });
@@ -2038,7 +2409,8 @@
         });
 
         workspace.addEventListener('mousedown', (e) => {
-            if (!e.shiftKey || e.button !== 0) return;
+            if ((!e.shiftKey && activeTool !== 'mask') || e.button !== 0 || activeTool === 'delete') return;
+            if (e.target.closest('.img-mask, .sp-text-item, .sp-text-editor')) return;
             e.preventDefault(); e.stopPropagation();
             const rect = workspace.getBoundingClientRect();
             const startX = e.clientX - rect.left, startY = e.clientY - rect.top;
@@ -2051,30 +2423,32 @@
 
         window.addEventListener('mouseup', () => {
             if (!drawingMask) return;
-            const l = Math.min(drawingMask.startX, drawingMask.curX);
-            const t = Math.min(drawingMask.startY, drawingMask.curY);
-            const w = Math.abs(drawingMask.curX - drawingMask.startX);
-            const h = Math.abs(drawingMask.curY - drawingMask.startY);
+            const { w: curW, h: curH } = getCurSize();
+            const boxLeft = Math.min(drawingMask.startX, drawingMask.curX);
+            const boxTop = Math.min(drawingMask.startY, drawingMask.curY);
+            const boxW = Math.abs(drawingMask.curX - drawingMask.startX);
+            const boxH = Math.abs(drawingMask.curY - drawingMask.startY);
             drawingMask.el.remove();
             drawingMask = null;
 
-            if (w > 10 && h > 10) {
+            if (boxW > 10 && boxH > 10) {
                 ignoreNextClick = true;
                 setTimeout(() => { ignoreNextClick = false; }, 0);
                 pushUndoState();
                 markManualEdit();
                 const newMask = {
                     id: Date.now() + Math.random(),
-                    x: l / width, y: t / height, w: w / width, h: h / height,
+                    x: boxLeft / curW, y: boxTop / curH, w: boxW / curW, h: boxH / curH,
                     targets: [] 
                 };
                 pagesData[pageIdx].masks.push(newMask); 
                 pendingMask = { pageIdx, maskId: newMask.id };
                 showToast(t('toast_link_mask'), 'default', 0);
                 refreshAllOverlays();
-
                 saveLayoutToStorage();
             }
+            shiftMaskActive = false;
+            setActiveTool('select');
         });
 
         workspace.addEventListener('click', (e) => {
@@ -2082,11 +2456,12 @@
                 ignoreNextClick = false;
                 return;
             }
-            if (e.target.closest('.img-mask') || e.target.className.includes('cut-line') || e.target.className.includes('crop-bound')) return;
+            if (e.target.closest('.img-mask, .sp-text-item, .sp-text-editor') || e.target.className.includes('cut-line') || e.target.className.includes('crop-bound')) return;
 
+            const { w: curW, h: curH } = getCurSize();
             const rect = workspace.getBoundingClientRect();
-            const rX = (e.clientX - rect.left) / width;
-            const rY = (e.clientY - rect.top) / height;
+            const rX = (e.clientX - rect.left) / curW;
+            const rY = (e.clientY - rect.top) / curH;
             const p = pagesData[pageIdx];
             const minX = Math.min(p.left, p.right), maxX = Math.max(p.left, p.right);
             const segs = getPageSegments(p);
@@ -2098,31 +2473,32 @@
                 }
             }
 
-            if (e.altKey && !e.shiftKey) {
+            if ((e.altKey || activeTool === 'delete') && !e.shiftKey) {
                 if (clickedTask !== -1) {
                     pushUndoState();
                     markManualEdit();
                     toggleSegmentExcluded(p, segs[clickedTask], segs[clickedTask + 1]); 
                     refreshAllOverlays();
                     saveLayoutToStorage();
+                    if (activeTool === 'delete') setActiveTool('select');
                 }
                 return;
             }
 
-            if (!pendingMask || e.shiftKey) return;
-
-            if (clickedTask !== -1) {
-                pushUndoState();
-                markManualEdit();
-                const m = pagesData[pendingMask.pageIdx].masks.find(item => item.id === pendingMask.maskId); 
-                if (m) {
-                    if (!Array.isArray(m.targets)) m.targets = []; 
-                    const existIdx = m.targets.findIndex(t => t.page === pageIdx && t.taskIdx === clickedTask);
-                    if (existIdx !== -1) {
-                        m.targets.splice(existIdx, 1);
-                    } else {
-                        m.targets.push({ page: pageIdx, taskIdx: clickedTask });
-                        m.targets.sort((a, b) => (a.page - b.page) || (a.taskIdx - b.taskIdx));
+            if (pendingMask && !e.shiftKey) {
+                if (clickedTask !== -1) {
+                    pushUndoState();
+                    markManualEdit();
+                    const m = pagesData[pendingMask.pageIdx].masks.find(item => item.id === pendingMask.maskId); 
+                    if (m) {
+                        if (!Array.isArray(m.targets)) m.targets = []; 
+                        const existIdx = m.targets.findIndex(tgt => tgt.page === pageIdx && tgt.taskIdx === clickedTask);
+                        if (existIdx !== -1) {
+                            m.targets.splice(existIdx, 1);
+                        } else {
+                            m.targets.push({ page: pageIdx, taskIdx: clickedTask });
+                            m.targets.sort((a, b) => (a.page - b.page) || (a.taskIdx - b.taskIdx));
+                        }
                     }
                 }
                 pendingMask = null;
@@ -2130,29 +2506,48 @@
                 hideToast();
                 refreshAllOverlays();
                 saveLayoutToStorage();
-            } else {
-                pendingMask = null;
-                hoverBox.style.display = 'none';
-                hideToast();
-                refreshAllOverlays();
+                return;
             }
+
+            if (activeTool === 'text' && !e.shiftKey) {
+                pushUndoState();
+                markManualEdit();
+                if (!Array.isArray(p.texts)) p.texts = [];
+                const newItem = {
+                    id: Date.now() + Math.random(),
+                    x: Math.max(0, Math.min(0.92, rX)),
+                    y: Math.max(0, Math.min(0.95, rY)),
+                    text: t('tb_text_placeholder'),
+                    ...fontPrefs
+                };
+                p.texts.push(newItem);
+                setActiveTool('select');
+                renderPageTexts(workspace, pageIdx);
+                const el = workspace.querySelector(`.sp-text-item[data-text-id="${newItem.id}"]`);
+                if (el) openTextEditor(workspace, pageIdx, el, newItem);
+                saveLayoutToStorage();
+                return;
+            }
+
+            if (activeTextRef && !isEditingText) closeFontPopover();
 
         });
 
         workspace.addEventListener('dblclick', (e) => {
-            if (e.altKey || e.target.closest('.img-mask') || e.target.className.includes('cut-line') || e.target.className.includes('crop-bound')) return;
+            if (e.altKey || activeTool === 'delete' || e.target.closest('.img-mask, .sp-text-item, .sp-text-editor') || e.target.className.includes('cut-line') || e.target.className.includes('crop-bound')) return;
+            const { h: curH } = getCurSize();
             const clickY = e.clientY - workspace.getBoundingClientRect().top;
             const p = pagesData[pageIdx];
-            const minY = Math.min(p.top, p.bottom) * height;
-            const maxY = Math.max(p.top, p.bottom) * height;
+            const minY = Math.min(p.top, p.bottom) * curH;
+            const maxY = Math.max(p.top, p.bottom) * curH;
             if (clickY <= minY || clickY >= maxY) return;
 
             pushUndoState();
             markManualEdit();
-            const newLine = { id: Date.now(), ratio: clickY / height };
+            const newLine = { id: Date.now(), ratio: clickY / curH };
 
             pagesData[pageIdx].lines.push(newLine);
-            renderCutLine(workspace, pageIdx, newLine, height);
+            renderCutLine(workspace, pageIdx, newLine, curH);
             refreshAllOverlays();
             saveLayoutToStorage();
         });
@@ -2237,20 +2632,22 @@
             renderPageMasks(ws, pIdx);
             renderLinkedZonesHighlight(ws, pIdx);
             updateMergeButtonUI(ws, pIdx);
+            if (!isDraggingText && !isEditingText) renderPageTexts(ws, pIdx);
         });
+        updateUndoRedoButtons();
     }
-
 
     function renderPageMasks(workspace, pageIdx) {
         workspace.querySelectorAll('.img-mask').forEach(el => el.remove());
         const canvas = workspace.querySelector('canvas');
         const w = parseFloat(canvas.style.width) || canvas.width;
         const h = parseFloat(canvas.style.height) || canvas.height;
+        const fontScale = getUiLabelScale(pageIdx);
 
-        pagesData[pageIdx].masks.forEach(m => { 
+        pagesData[pageIdx].masks.forEach(m => {
             const el = document.createElement('div');
             const isPend = pendingMask && pendingMask.maskId === m.id;
-            const targets = Array.isArray(m.targets) ? m.targets : []; 
+            const targets = Array.isArray(m.targets) ? m.targets : [];
             const isEraser = !isPend && targets.length === 0;
             el.className = 'img-mask' + (isPend ? ' pending' : '') + (isEraser ? ' is-eraser' : '');
             el.style.left = (m.x * w) + 'px'; el.style.top = (m.y * h) + 'px';
@@ -2260,17 +2657,14 @@
             if (targets.length > 0) {
                 const formatted = targets.map(tgt => {
                     const targetPage = pagesData[tgt.page];
-                    let taskDisplay = `[№${tgt.taskIdx + 1}]`; 
-
+                    let taskDisplay = `[№${tgt.taskIdx + 1}]`;
                     if (targetPage) {
                         const segs = getPageSegments(targetPage);
                         if (tgt.taskIdx >= 0 && tgt.taskIdx < segs.length - 1) {
                             const minX = Math.min(targetPage.left, targetPage.right);
                             const maxX = Math.max(targetPage.left, targetPage.right);
                             const detected = detectTaskNumberLabel(tgt.page, segs[tgt.taskIdx], segs[tgt.taskIdx + 1], minX, maxX);
-                            if (detected) {
-                                taskDisplay = `№${detected}`;
-                            }
+                            if (detected) taskDisplay = `№${detected}`;
                         }
                     }
                     return `${t('page_short')}${tgt.page + 1} ${taskDisplay}`;
@@ -2283,25 +2677,30 @@
             const badge = document.createElement('div');
             badge.className = 'mask-badge';
             badge.innerText = label;
+            badge.style.fontSize = ((isEraser ? 12 : 11) * fontScale).toFixed(2) + 'px';
+            badge.style.padding = `${(2 * fontScale).toFixed(1)}px ${(6 * fontScale).toFixed(1)}px`;
             el.appendChild(badge);
             ['n', 's', 'w', 'e'].forEach(dir => {
                 const handle = document.createElement('div');
                 handle.className = 'mask-handle ' + dir;
                 handle.addEventListener('mousedown', (ev) => {
+                    if (isDeleteAction(ev)) return;
                     ev.preventDefault(); ev.stopPropagation();
+                    const curW = parseFloat(canvas.style.width) || canvas.width;
+                    const curH = parseFloat(canvas.style.height) || canvas.height;
                     const startX = ev.clientX, startY = ev.clientY;
                     const orig = { x: m.x, y: m.y, w: m.w, h: m.h };
-                    const minS = 10 / Math.min(w, h);
+                    const minS = 10 / Math.min(curW, curH);
                     let resized = false;
                     const onMove = (mv) => {
                         if (!resized) { resized = true; pushUndoState(); markManualEdit(); }
-                        const dx = (mv.clientX - startX) / w, dy = (mv.clientY - startY) / h;
+                        const dx = (mv.clientX - startX) / curW, dy = (mv.clientY - startY) / curH;
                         if (dir === 'e') m.w = Math.max(minS, Math.min(1 - orig.x, orig.w + dx));
                         if (dir === 's') m.h = Math.max(minS, Math.min(1 - orig.y, orig.h + dy));
                         if (dir === 'w') { const nx = Math.max(0, Math.min(orig.x + orig.w - minS, orig.x + dx)); m.w = orig.x + orig.w - nx; m.x = nx; }
                         if (dir === 'n') { const ny = Math.max(0, Math.min(orig.y + orig.h - minS, orig.y + dy)); m.h = orig.y + orig.h - ny; m.y = ny; }
-                        el.style.left = (m.x * w) + 'px'; el.style.top = (m.y * h) + 'px';
-                        el.style.width = (m.w * w) + 'px'; el.style.height = (m.h * h) + 'px';
+                        el.style.left = (m.x * curW) + 'px'; el.style.top = (m.y * curH) + 'px';
+                        el.style.width = (m.w * curW) + 'px'; el.style.height = (m.h * curH) + 'px';
                     };
                     const onUp = () => {
                         document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp);
@@ -2313,8 +2712,10 @@
             });
 
             el.addEventListener('mousedown', (e) => {
-                if (e.altKey || e.shiftKey || e.target.className.includes('mask-handle')) return;
+                if (isDeleteAction(e) || e.shiftKey || e.target.className.includes('mask-handle')) return;
                 e.preventDefault(); e.stopPropagation();
+                const curW = parseFloat(canvas.style.width) || canvas.width;
+                const curH = parseFloat(canvas.style.height) || canvas.height;
                 const startX = e.clientX, startY = e.clientY;
                 const origX = m.x, origY = m.y;
                 let moved = false;
@@ -2325,9 +2726,9 @@
                         markManualEdit();
                     }
                     if (!moved) return;
-                    m.x = Math.max(0, Math.min(1 - m.w, origX + (mv.clientX - startX) / w));
-                    m.y = Math.max(0, Math.min(1 - m.h, origY + (mv.clientY - startY) / h));
-                    el.style.left = (m.x * w) + 'px'; el.style.top = (m.y * h) + 'px';
+                    m.x = Math.max(0, Math.min(1 - m.w, origX + (mv.clientX - startX) / curW));
+                    m.y = Math.max(0, Math.min(1 - m.h, origY + (mv.clientY - startY) / curH));
+                    el.style.left = (m.x * curW) + 'px'; el.style.top = (m.y * curH) + 'px';
                 };
                 const onUp = () => {
                     document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp);
@@ -2343,39 +2744,251 @@
             });
             el.addEventListener('click', (e) => {
                 e.stopPropagation();
-                if (e.altKey) {
+                if (isDeleteAction(e)) {
                     pushUndoState();
                     markManualEdit();
-                    pagesData[pageIdx].masks = pagesData[pageIdx].masks.filter(item => item.id !== m.id); 
+                    pagesData[pageIdx].masks = pagesData[pageIdx].masks.filter(item => item.id !== m.id);
                     if (pendingMask && pendingMask.maskId === m.id) {
                         pendingMask = null;
                         hideToast();
                     }
+                    if (activeTool === 'delete') setActiveTool('select');
                     refreshAllOverlays(); saveLayoutToStorage();
                 }
             });
             workspace.appendChild(el);
         });
     }
-
     function renderCutLine(workspace, pageIdx, lineObj, height) {
         const line = document.createElement('div');
         line.className = 'cut-line';
-        line.style.top = (lineObj.ratio * height) + 'px';
+        const canvas = workspace.querySelector('canvas');
+        const initH = canvas ? (parseFloat(canvas.style.height) || canvas.height) : height;
+        line.style.top = (lineObj.ratio * initH) + 'px';
         workspace.appendChild(line);
 
         makeElementDraggable(line, workspace, 'y', (newY) => {
-            lineObj.ratio = newY / height;
+            const curH = canvas ? (parseFloat(canvas.style.height) || canvas.height) : height;
+            lineObj.ratio = newY / curH;
             refreshAllOverlays();
         });
         line.addEventListener('click', (e) => {
-            if (e.altKey) {
+            if (isDeleteAction(e)) {
                 e.stopPropagation();
                 pushUndoState();
                 markManualEdit();
                 pagesData[pageIdx].lines = pagesData[pageIdx].lines.filter(l => l.id !== lineObj.id);
+                if (activeTool === 'delete') setActiveTool('select');
                 line.remove(); refreshAllOverlays(); saveLayoutToStorage();
             }
+        });
+    }
+
+    const textMeasurer = document.createElement('span');
+    textMeasurer.style.cssText = 'position:fixed;visibility:hidden;white-space:pre;line-height:1.25;padding:2px 5px;border:1.5px solid transparent;box-sizing:border-box;pointer-events:none;';
+    document.body.appendChild(textMeasurer);
+
+    function autoSizeTextEditor(ta, item) {
+        const scaledSize = item.size * viewZoom;
+        textMeasurer.style.fontFamily = item.family;
+        textMeasurer.style.fontSize = scaledSize.toFixed(2) + 'px';
+        textMeasurer.style.fontWeight = item.bold ? '700' : '400';
+        textMeasurer.style.fontStyle = item.italic ? 'italic' : 'normal';
+        textMeasurer.textContent = (ta.value || ' ') + ' ';
+        ta.style.width = Math.max(44, textMeasurer.offsetWidth + 8) + 'px';
+        ta.style.height = Math.max(24, textMeasurer.offsetHeight + 4) + 'px';
+    }
+
+    function positionFontPopover() {
+        const pop = document.getElementById('sp-font-popover');
+        if (!pop || !activeTextRef) return;
+        const ws = document.querySelector(`.workspace[data-page-idx="${activeTextRef.pageIdx}"]`);
+        const target = ws?.querySelector('.sp-text-editor') || ws?.querySelector(`.sp-text-item[data-text-id="${activeTextRef.textId}"]`);
+        if (!target) { closeFontPopover(); return; }
+        const r = target.getBoundingClientRect();
+        pop.classList.add('visible');
+        const pr = pop.getBoundingClientRect();
+        pop.style.top = Math.max(54, r.top - pr.height - 8) + 'px';
+        pop.style.left = Math.max(8, Math.min(window.innerWidth - 315 - pr.width - 8, r.left)) + 'px';
+    }
+
+    function syncFontPopoverInputs() {
+        document.getElementById('sp-ff-select').value = fontPrefs.family;
+        document.getElementById('sp-fs-input').value = fontPrefs.size;
+        document.getElementById('sp-fb-btn').classList.toggle('active', Boolean(fontPrefs.bold));
+        document.getElementById('sp-fi-btn').classList.toggle('active', Boolean(fontPrefs.italic));
+        document.getElementById('sp-fu-btn').classList.toggle('active', Boolean(fontPrefs.underline));
+        document.getElementById('sp-fbg-btn').classList.toggle('active', Boolean(fontPrefs.whiteBg));
+        document.querySelectorAll('.sp-swatch').forEach(sw => sw.classList.toggle('active', sw.dataset.color === fontPrefs.color));
+    }
+
+    function selectTextBlock(pageIdx, textId, showPop = true) {
+        activeTextRef = { pageIdx, textId };
+        const item = (pagesData[pageIdx]?.texts || []).find(it => it.id === textId);
+        if (item) {
+            fontPrefs = {
+                family: item.family, size: item.size, color: item.color,
+                bold: Boolean(item.bold), italic: Boolean(item.italic),
+                underline: Boolean(item.underline), whiteBg: Boolean(item.whiteBg)
+            };
+            syncFontPopoverInputs();
+        }
+        document.querySelectorAll('.sp-text-item').forEach(el => {
+            el.classList.toggle('selected', el.dataset.pageIdx === String(pageIdx) && el.dataset.textId === String(textId));
+        });
+        if (showPop) positionFontPopover();
+        else document.getElementById('sp-font-popover')?.classList.remove('visible');
+    }
+
+    function closeFontPopover() {
+        activeTextRef = null;
+        document.getElementById('sp-font-popover')?.classList.remove('visible');
+        document.querySelectorAll('.sp-text-item').forEach(el => el.classList.remove('selected'));
+    }
+    function deleteTextItem(pageIdx, textId) {
+        const p = pagesData[pageIdx];
+        if (!p || !Array.isArray(p.texts) || !p.texts.some(it => it.id === textId)) return;
+        pushUndoState();
+        markManualEdit();
+        p.texts = p.texts.filter(it => it.id !== textId);
+        if (activeTextRef?.textId === textId) closeFontPopover();
+        refreshAllOverlays();
+        saveLayoutToStorage();
+    }
+
+    function openTextEditor(ws, pageIdx, el, item) {
+        if (isEditingText) return;
+        isEditingText = true;
+        selectTextBlock(pageIdx, item.id, true);
+
+        const ta = document.createElement('textarea');
+        ta.className = 'sp-text-editor';
+        ta.value = item.text;
+        ta.style.left = el.style.left;
+        ta.style.top = el.style.top;
+        ta.style.fontFamily = item.family;
+        ta.style.fontSize = (item.size * viewZoom).toFixed(2) + 'px';
+        ta.style.fontWeight = item.bold ? '700' : '400';
+        ta.style.fontStyle = item.italic ? 'italic' : 'normal';
+        ta.style.textDecoration = item.underline ? 'underline' : 'none';
+        ta.style.color = item.color;
+        ta.style.background = item.whiteBg ? '#ffffff' : 'rgba(255, 255, 255, 0.88)';
+        el.style.visibility = 'hidden';
+        ws.appendChild(ta);
+
+        autoSizeTextEditor(ta, item);
+        positionFontPopover();
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+
+        const prevText = item.text;
+        ta.addEventListener('input', () => {
+            item.text = ta.value;
+            autoSizeTextEditor(ta, item);
+            positionFontPopover();
+        });
+        ta.addEventListener('blur', (ev) => {
+            const pop = document.getElementById('sp-font-popover');
+            if (ev.relatedTarget && pop && pop.contains(ev.relatedTarget)) return;
+            isEditingText = false;
+            const val = ta.value.trim();
+            ta.remove();
+            if (!val) {
+                deleteTextItem(pageIdx, item.id);
+            } else {
+                if (ta.value !== prevText) {
+                    pushUndoState();
+                    markManualEdit();
+                }
+                item.text = ta.value;
+                renderPageTexts(ws, pageIdx);
+                positionFontPopover();
+                saveLayoutToStorage();
+            }
+        });
+        ta.addEventListener('keydown', (ev) => {
+            ev.stopPropagation();
+            if (ev.key === 'Escape' || (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey))) ta.blur();
+        });
+        ['mousedown', 'click', 'dblclick'].forEach(evt => ta.addEventListener(evt, e => e.stopPropagation()));
+    }
+
+    function renderPageTexts(workspace, pageIdx) {
+        if (isDraggingText || isEditingText) return;
+        workspace.querySelectorAll('.sp-text-item').forEach(el => el.remove());
+        const canvas = workspace.querySelector('canvas');
+        const p = pagesData[pageIdx];
+        if (!canvas || !p || !Array.isArray(p.texts)) return;
+        const w = parseFloat(canvas.style.width) || canvas.width;
+        const h = parseFloat(canvas.style.height) || canvas.height;
+
+        p.texts.forEach(item => {
+            const el = document.createElement('div');
+            const isSel = activeTextRef && activeTextRef.pageIdx === pageIdx && activeTextRef.textId === item.id;
+            el.className = 'sp-text-item' + (isSel ? ' selected' : '');
+            el.dataset.pageIdx = String(pageIdx);
+            el.dataset.textId = String(item.id);
+            el.style.left = (item.x * w) + 'px';
+            el.style.top = (item.y * h) + 'px';
+            el.style.fontFamily = item.family;
+            el.style.fontSize = (item.size * viewZoom).toFixed(2) + 'px';
+            el.style.fontWeight = item.bold ? '700' : '400';
+            el.style.fontStyle = item.italic ? 'italic' : 'normal';
+            el.style.textDecoration = item.underline ? 'underline' : 'none';
+            el.style.color = item.color;
+            el.style.backgroundColor = item.whiteBg ? '#ffffff' : 'transparent';
+            el.textContent = item.text;
+
+            el.addEventListener('mousedown', (e) => {
+                if (isDeleteAction(e) || e.detail >= 2) return;
+                e.stopPropagation();
+                selectTextBlock(pageIdx, item.id, false);
+                const curW = parseFloat(canvas.style.width) || canvas.width;
+                const curH = parseFloat(canvas.style.height) || canvas.height;
+                const sx = e.clientX, sy = e.clientY;
+                const ox = item.x, oy = item.y;
+                let moved = false;
+
+                const onMove = (mv) => {
+                    if (!moved && (Math.abs(mv.clientX - sx) > 3 || Math.abs(mv.clientY - sy) > 3)) {
+                        moved = true;
+                        isDraggingText = true;
+                        pushUndoState();
+                        markManualEdit();
+                    }
+                    if (!moved) return;
+                    item.x = Math.max(0, Math.min(0.96, ox + (mv.clientX - sx) / curW));
+                    item.y = Math.max(0, Math.min(0.96, oy + (mv.clientY - sy) / curH));
+                    el.style.left = (item.x * curW) + 'px';
+                    el.style.top = (item.y * curH) + 'px';
+                };
+                const onUp = () => {
+                    isDraggingText = false;
+                    document.removeEventListener('mousemove', onMove);
+                    document.removeEventListener('mouseup', onUp);
+                    positionFontPopover();
+                    if (moved) saveLayoutToStorage();
+                };
+                document.addEventListener('mousemove', onMove);
+                document.addEventListener('mouseup', onUp);
+            });
+
+            el.addEventListener('dblclick', (e) => {
+                if (isDeleteAction(e)) return;
+                e.preventDefault();
+                e.stopPropagation();
+                openTextEditor(workspace, pageIdx, el, item);
+            });
+
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (isDeleteAction(e)) {
+                    deleteTextItem(pageIdx, item.id);
+                    if (activeTool === 'delete') setActiveTool('select');
+                }
+            });
+
+            workspace.appendChild(el);
         });
     }
 
@@ -2503,7 +3116,10 @@
                     whiteRects.push({ x: minX, y: taskBottom, w: maxX - minX, h: finalBottom - taskBottom, cutOutMasks: linkedMasks.filter(m => inlineIds.has(m.id)) });
                 }
 
-                const mainPart = { pageIdx: i, left: minX, right: maxX, top: taskTop, bottom: finalBottom, whiteRects };
+                const pageTexts = Array.isArray(p.texts)
+                    ? p.texts.filter(tx => tx.y >= taskTop - 0.02 && tx.y <= finalBottom + 0.02).map(tx => ({ ...tx }))
+                    : [];
+                const mainPart = { pageIdx: i, left: minX, right: maxX, top: taskTop, bottom: finalBottom, whiteRects, texts: pageTexts };
                 if (j === 0 && p.mergeWithPrev && tasks.length > 0) {
                     const prev = tasks[tasks.length - 1];
                     prev.bodyParts.push(mainPart);
@@ -2560,6 +3176,83 @@
         return { top: Math.max(0, topY - padPx), bottom: Math.min(h, botY + padPx) };
     }
 
+    function drawTextsOnCanvas(ctx, texts, cropX, cropY, vw, vh) {
+        if (!Array.isArray(texts) || !texts.length) return;
+        const baseW = pageAnalysisCache[0]?.w || 893;
+        const scale = vw / baseW;
+        texts.forEach(item => {
+            const fSize = Math.max(8, Math.round(item.size * scale));
+            const stylePrefix = `${item.italic ? 'italic ' : ''}${item.bold ? '700 ' : ''}`;
+            ctx.save();
+            ctx.font = `${stylePrefix}${fSize}px ${item.family}`;
+            ctx.textBaseline = 'top';
+            const lines = String(item.text || '').split('\n');
+            const lineH = fSize * 1.25;
+            const padX = 5 * scale, padY = 2 * scale;
+            const maxW = Math.max(...lines.map(l => ctx.measureText(l).width), 8);
+            const rx = item.x * vw - cropX;
+            const ry = item.y * vh - cropY;
+
+            if (item.whiteBg) {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(rx, ry, maxW + padX * 2, lines.length * lineH + padY * 2);
+            }
+            ctx.fillStyle = item.color || '#1d1d1f';
+            lines.forEach((lineStr, idx) => {
+                const lx = rx + padX;
+                const ly = ry + padY + idx * lineH;
+                ctx.fillText(lineStr, lx, ly);
+                if (item.underline && lineStr.length > 0) {
+                    const lw = ctx.measureText(lineStr).width;
+                    ctx.fillRect(lx, ly + fSize * 1.06, lw, Math.max(1, fSize * 0.07));
+                }
+            });
+            ctx.restore();
+        });
+    }
+
+    function renderTextBlockToPngDataUrl(item, targetW, targetH) {
+        const dpr = 3;
+        const c = document.createElement('canvas');
+        c.width = Math.max(4, Math.ceil(targetW * dpr));
+        c.height = Math.max(4, Math.ceil(targetH * dpr));
+        const ctx = c.getContext('2d');
+        ctx.scale(dpr, dpr);
+        const fSize = item.size;
+        const stylePrefix = `${item.italic ? 'italic ' : ''}${item.bold ? '700 ' : ''}`;
+        ctx.font = `${stylePrefix}${fSize}px ${item.family}`;
+        ctx.textBaseline = 'top';
+        const lines = String(item.text || '').split('\n');
+        const lineH = fSize * 1.25;
+        const padX = 5, padY = 2;
+        const maxW = Math.max(...lines.map(l => ctx.measureText(l).width), 8);
+        const boxW = maxW + padX * 2;
+        const boxH = lines.length * lineH + padY * 2;
+
+        const out = document.createElement('canvas');
+        out.width = Math.ceil(boxW * dpr);
+        out.height = Math.ceil(boxH * dpr);
+        const oCtx = out.getContext('2d');
+        oCtx.scale(dpr, dpr);
+        oCtx.font = `${stylePrefix}${fSize}px ${item.family}`;
+        oCtx.textBaseline = 'top';
+        if (item.whiteBg) {
+            oCtx.fillStyle = '#ffffff';
+            oCtx.fillRect(0, 0, boxW, boxH);
+        }
+        oCtx.fillStyle = item.color || '#1d1d1f';
+        lines.forEach((lineStr, idx) => {
+            const ly = padY + idx * lineH;
+            oCtx.fillText(lineStr, padX, ly);
+            if (item.underline && lineStr.length > 0) {
+                const lw = oCtx.measureText(lineStr).width;
+                oCtx.fillRect(padX, ly + fSize * 1.06, lw, Math.max(1, fSize * 0.07));
+            }
+        });
+        return { dataUrl: out.toDataURL('image/png'), boxW, boxH };
+    }
+
+
     document.getElementById('save-btn').addEventListener('click', async () => {
         showExportToast(t('exp_pdf_prep'), 5, false);
         await saveLayoutToStorage();
@@ -2595,6 +3288,7 @@
                 const pCtx = probeC.getContext('2d', { willReadFrequently: true });
                 pCtx.drawImage(srcC, cX, cY, cW, cH, 0, 0, cW, cH);
                 drawWhiteRectsOnCanvas(pCtx, item.whiteRects, cX, cY, srcC.width, srcC.height);
+                drawTextsOnCanvas(pCtx, item.texts, cX, cY, srcC.width, srcC.height);
                 const bounds = getVerticalContentBounds(probeC, 2);
 
                 const adjTop = item.top + (bounds.top / srcC.height);
@@ -2644,6 +3338,20 @@
                     if (endX > curX) copied.drawRectangle({ x: curX, y: yBot, width: endX - curX, height: yTop - yBot, color: white });
                 }
             });
+
+            if (Array.isArray(item.texts)) {
+                const refW = pageAnalysisCache[item.pageIdx]?.w || width;
+                const ptScale = width / refW;
+                for (const tx of item.texts) {
+                    const rendered = renderTextBlockToPngDataUrl(tx, width, height);
+                    const pngImg = await outDoc.embedPng(rendered.dataUrl);
+                    const drawW = rendered.boxW * ptScale;
+                    const drawH = rendered.boxH * ptScale;
+                    const drawX = bx + tx.x * width;
+                    const drawY = by + (1 - tx.y) * height - drawH;
+                    copied.drawImage(pngImg, { x: drawX, y: drawY, width: drawW, height: drawH });
+                }
+            }
 
             copied.setCropBox(l, b, r - l, t - b);
             copied.setMediaBox(l, b, r - l, t - b);
@@ -2710,8 +3418,10 @@
                 mergeWithPrev: false,
                 excludedCenters: [], 
                 lines: computeAutoCutsForPage(info, bounds),
-                masks: [] 
+                masks: [],
+                texts: []
             };
+
         }
 
         applyAutoCutsToAllPages(true);
@@ -2830,6 +3540,7 @@
                 sCtx.imageSmoothingEnabled = false;
                 sCtx.drawImage(srcC, cX, cY, cW, cH, 0, 0, cW, cH);
                 drawWhiteRectsOnCanvas(sCtx, item.whiteRects, cX, cY, srcC.width, srcC.height);
+                drawTextsOnCanvas(sCtx, item.texts, cX, cY, srcC.width, srcC.height);
                 const bounds = getVerticalContentBounds(sliceC, 8);
                 slices.push({ sliceC, top: bounds.top, height: bounds.bottom - bounds.top });
             }
@@ -2875,12 +3586,41 @@ const TRANSLATIONS = {
         intro_desc: "Инструмент автоматически находит границы заданий на страницах PDF, позволяет вручную уточнить разрезы, привязать рисунки и выгрузить каждую задачу отдельным файлом PNG или отдельными страницами PDF.",
         inst_title: "Инструкция",
         inst_items: [
-            "<b>Синие линии по краям:</b> перетаскивайте для обрезки полей (в настройках можно установить значения полей для всех страниц).",
-            "<b>Красные линии разреза:</b> <b>Двойной клик</b> — добавить линию; перетаскивание — сдвинуть; <b>Alt (Option) + клик</b> — удалить.",
-            "<b>Исключение задач:</b> <b>Alt (Option) + клик</b> по области задачи — исключить из экспорта (красная штриховка); повторный <b>Alt + клик</b> — вернуть.",
-            "<b>Продолжение предыдущей задачи:</b> Наведите курсор на первую задачу (со 2-й стр.), чтобы приклеить её к последней задаче предыдущей страницы. Повторное нажатие отменяет привязку.",
-            "<b>Зелёные маски картинок:</b> зажмите <b>Shift + тяните мышью</b>, чтобы выделить рисунок, затем кликните по задаче — маска сразу привяжется. Если не выбирать задачу (нажать <b>Esc</b> или кликнуть мимо), маска останется с пометкой <b>«Ластик»</b> и сотрёт выделенную область при экспорте. <b>Кликните по маске</b>, чтобы привязать её к задаче, добавить ещё одну задачу или снять привязку кликом по подсвеченной зелёной области. <b>Alt + клик</b> — удалить маску."
+            "<b>Синие линии по краям:</b> перетаскивайте для обрезки полей (в настройках справа можно установить отступы для всех страниц).",
+            "<b>Красные линии разреза:</b> <b>Двойной клик</b> — добавить линию; перетаскивание — сдвинуть; инструментом <b>«Удаление»</b> или <b>Alt (Option) + клик</b> — удалить.",
+            "<b>Исключение задач:</b> клик инструментом <b>«Удаление»</b> или <b>Alt (Option) + клик</b> по области задачи — исключить из экспорта (красная штриховка); повторный клик — вернуть.",
+            "<b>Продолжение предыдущей задачи:</b> наведите курсор на первую задачу (со 2-й стр.), чтобы приклеить её к последней задаче предыдущей страницы. Повторное нажатие отменяет привязку.",
+            "<b>Зелёные маски картинок:</b> выберите инструмент <b>«Маска»</b> (или зажмите <b>Shift</b>) и выделите рисунок мышью, затем кликните по задаче — маска сразу привяжется. Если не выбирать задачу (нажать <b>Esc</b> или кликнуть мимо), маска останется с пометкой <b>«Ластик»</b> и сотрёт выделенную область при экспорте. <b>Клик по маске</b> — изменить привязку; инструментом <b>«Удаление»</b> или <b>Alt + клик</b> — удалить маску."
         ],
+        tb_mask: "Маска",
+        tb_text: "Текст",
+        tb_delete: "Удаление",
+        tb_zoom: "Масштаб:",
+        tb_white_bg: "Белый фон",
+        tb_text_placeholder: "Текст",
+        tip_tb_pages: "Навигация по страницам документа: стрелки или ввод номера страницы.",
+        tip_tb_select: "Курсор: выделение и перетаскивание границ, линий, масок и текста.",
+        tip_tb_mask: "Маска (Shift + тянуть): выделение рисунка для привязки к задаче или ластика.",
+        tip_tb_text: "Текст (клавиша T): кликните по странице, чтобы добавить надпись.",
+        tip_tb_delete: "Удаление (или Alt + клик): удаляет линию разреза, маску, текст или исключает задачу.",
+        tip_tb_undo: "Отменить последнее действие (Ctrl+Z).",
+        tip_tb_redo: "Повторить отменённое действие (Ctrl+Shift+Z).",
+        tip_tb_zoom: "Масштаб отображения страниц в окне редактирования. Не влияет на качество экспорта.",
+        tip_tb_zoom_reset: "Нажмите, чтобы вернуть масштаб 100%.",
+        tip_tb_fit_width: "Подогнать масштаб по ширине страницы.",
+        tip_tb_fit_page: "Вместить текущую страницу целиком по высоте.",
+        tip_tb_lang: "Язык интерфейса.",
+        hist_add_text: "добавление текста",
+        hist_del_text: "удаление текста",
+        hist_edit_text: "изменение текста",
+
+        tip_font_family: "Гарнитура шрифта",
+        tip_font_size: "Размер шрифта (px)",
+        tip_font_bold: "Полужирный",
+        tip_font_italic: "Курсив",
+        tip_font_underline: "Подчёркнутый",
+        tip_font_color: "Цвет текста",
+        tip_font_bg: "Белая подложка под текстом (позволяет перекрыть исходный текст на странице)",
         select_file: "Выбрать или перетащить файл PDF",
         select_other_file: "Выбрать другой файл PDF",
         footer_local_b: "Локальная обработка в браузере без отправки файлов на сервер.",
@@ -2996,11 +3736,40 @@ const TRANSLATIONS = {
         inst_title: "Instructions",
         inst_items: [
             "<b>Blue edge lines:</b> drag to crop margins (set global margins for all pages in the settings sidebar).",
-            "<b>Red cut lines:</b> <b>Double-click</b> to add a line; drag to move; <b>Alt (Option) + click</b> to delete.",
-            "<b>Exclude tasks:</b> <b>Alt (Option) + click</b> a task zone to exclude it from export (red hatch); <b>Alt + click</b> again to restore.",
-            "<b>Continue previous task:</b> hover over the first task (from page 2+) to merge it with the last task of the previous page. Click again to unlink.",
-            "<b>Green image masks:</b> hold <b>Shift + drag</b> to select a figure, then click a task to link it immediately. If you skip selecting a task (press <b>Esc</b> or click outside), the mask stays labeled <b>\"Eraser\"</b> and erases the area on export. <b>Click a mask</b> to link it to a task, add another task, or unlink by clicking a highlighted green zone. <b>Alt + click</b> to delete."
+            "<b>Red cut lines:</b> <b>Double-click</b> to add a line; drag to move; use the <b>Delete</b> tool or <b>Alt (Option) + click</b> to remove.",
+            "<b>Exclude tasks:</b> click a task zone with the <b>Delete</b> tool or <b>Alt (Option) + click</b> to exclude it from export (red hatch); click again to restore.",
+            "<b>Continue previous task:</b> hover over the first task (from page 2+) and click the link button to merge it with the last task of the previous page. Click again to unlink.",
+            "<b>Green image masks:</b> select the <b>Mask</b> tool (or hold <b>Shift</b>) and drag over a figure, then click a task to link it. If you skip selecting a task (press <b>Esc</b> or click outside), the mask stays labeled <b>\"Eraser\"</b> and erases the area on export. <b>Click a mask</b> to edit task links; use the <b>Delete</b> tool or <b>Alt + click</b> to remove."
         ],
+        tb_mask: "Mask",
+        tb_text: "Text",
+        tb_delete: "Delete",
+        tb_zoom: "Zoom:",
+        tb_white_bg: "White bg",
+        tb_text_placeholder: "Text",
+        tip_tb_pages: "Page navigation: use arrows or enter a page number.",
+        tip_tb_select: "Cursor: select and drag crop margins, cut lines, masks, and text.",
+        tip_tb_mask: "Mask (Shift + drag): select a figure to link to a task or erase.",
+        tip_tb_text: "Text (shortcut T): click on a page to add a text label.",
+        tip_tb_delete: "Delete (or Alt + click): remove a cut line, mask, text, or exclude a task.",
+        tip_tb_undo: "Undo last action (Ctrl+Z).",
+        tip_tb_redo: "Redo undone action (Ctrl+Shift+Z).",
+        tip_tb_zoom: "Preview zoom level in the editor. Does not affect export quality.",
+        tip_tb_zoom_reset: "Click to reset zoom to 100%.",
+        tip_tb_fit_width: "Fit zoom to page width.",
+        tip_tb_fit_page: "Fit current page vertically.",
+        tip_tb_lang: "Interface language.",
+        hist_add_text: "add text",
+        hist_del_text: "delete text",
+        hist_edit_text: "edit text",
+
+        tip_font_family: "Font family",
+        tip_font_size: "Font size (px)",
+        tip_font_bold: "Bold",
+        tip_font_italic: "Italic",
+        tip_font_underline: "Underline",
+        tip_font_color: "Text color",
+        tip_font_bg: "White background behind text (covers existing page content)",
         select_file: "Select or drop a PDF file",
         select_other_file: "Select another PDF file",
         footer_local_b: "Local browser processing — your files are never uploaded to any server.",
@@ -3119,6 +3888,8 @@ function applyLanguage(lang) {
 
     const langSelect = document.getElementById('lang-select');
     if (langSelect) langSelect.value = currentLang;
+    const topLangSelect = document.getElementById('sp-top-lang');
+    if (topLangSelect) topLangSelect.value = currentLang;
 
     document.title = t('page_title');
     const metaDesc = document.querySelector('meta[name="description"]');
@@ -3261,6 +4032,160 @@ loadDownloadStats();
     });
 })();
 
+(function initTopToolbarAndTextTool() {
+    const containerEl = document.querySelector('.container');
+    const pageInput = document.getElementById('sp-page-input');
+    const zoomSlider = document.getElementById('sp-zoom-slider');
+    const zoomVal = document.getElementById('sp-zoom-val');
+    const fontPop = document.getElementById('sp-font-popover');
+
+    function goToPage(num) {
+        const wrappers = document.querySelectorAll('.page-wrapper');
+        if (!wrappers.length || !pageInput) return;
+        const idx = Math.max(0, Math.min(wrappers.length - 1, num - 1));
+        pageInput.value = idx + 1;
+        wrappers[idx].scrollIntoView({ behavior: 'auto', block: 'start' });
+    }
+
+    document.getElementById('sp-prev-page')?.addEventListener('click', () => goToPage((parseInt(pageInput.value, 10) || 1) - 1));
+    document.getElementById('sp-next-page')?.addEventListener('click', () => goToPage((parseInt(pageInput.value, 10) || 1) + 1));
+    pageInput?.addEventListener('change', () => goToPage(parseInt(pageInput.value, 10) || 1));
+
+    document.querySelectorAll('[data-sp-tool]').forEach(btn => {
+        btn.addEventListener('click', () => setActiveTool(btn.dataset.spTool));
+    });
+    document.getElementById('sp-undo-btn')?.addEventListener('click', () => undoLastAction());
+    document.getElementById('sp-redo-btn')?.addEventListener('click', () => redoLastAction());
+
+    zoomSlider?.addEventListener('input', e => applyViewZoom(parseFloat(e.target.value), false));
+    zoomSlider?.addEventListener('change', e => applyViewZoom(parseFloat(e.target.value), true));
+    zoomVal?.addEventListener('click', () => applyViewZoom(1.0, true));
+
+    document.getElementById('sp-fit-width-btn')?.addEventListener('click', () => {
+        const curIdx = Math.max(0, (parseInt(pageInput?.value, 10) || 1) - 1);
+        const info = pageAnalysisCache[curIdx] || pageAnalysisCache[0];
+        if (!info || !containerEl) return;
+        const availW = Math.max(200, containerEl.clientWidth - 40);
+        const z = Math.max(0.25, Math.min(2.00, Math.floor((availW / info.w) * 100) / 100));
+        applyViewZoom(z, true);
+    });
+
+    document.getElementById('sp-fit-page-btn')?.addEventListener('click', () => {
+        const curIdx = Math.max(0, (parseInt(pageInput?.value, 10) || 1) - 1);
+        const z = computeFitPageZoom(curIdx);
+        applyViewZoom(z, true);
+        goToPage(curIdx + 1);
+    });
+
+    document.getElementById('sp-top-lang')?.addEventListener('change', (e) => {
+
+        const val = e.target.value;
+        try { localStorage.setItem('slicpdf_lang', val); } catch (err) {}
+        applyLanguage(val);
+    });
+
+    if (containerEl) {
+        containerEl.addEventListener('scroll', () => {
+            if (activeTextRef) positionFontPopover();
+            const wrappers = document.querySelectorAll('.page-wrapper');
+            if (!wrappers.length || !pageInput) return;
+            let best = 1, minDist = Infinity;
+            wrappers.forEach((w, i) => {
+                const dist = Math.abs(w.getBoundingClientRect().top - 64);
+                if (dist < minDist) { minDist = dist; best = i + 1; }
+            });
+            if (document.activeElement !== pageInput) pageInput.value = best;
+        }, { passive: true });
+    }
+
+    if (fontPop) {
+        fontPop.addEventListener('mousedown', (e) => {
+            if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') e.preventDefault();
+            e.stopPropagation();
+        });
+    }
+
+    function updateFontPrefAndActiveItem(patch) {
+        fontPrefs = { ...fontPrefs, ...patch };
+        if (activeTextRef) {
+            const item = (pagesData[activeTextRef.pageIdx]?.texts || []).find(it => it.id === activeTextRef.textId);
+            if (item) {
+                Object.assign(item, patch);
+                const ws = document.querySelector(`.workspace[data-page-idx="${activeTextRef.pageIdx}"]`);
+                const ta = ws?.querySelector('.sp-text-editor');
+                if (ta) {
+                    ta.style.fontFamily = item.family;
+                    ta.style.fontSize = (item.size * viewZoom).toFixed(2) + 'px';
+                    ta.style.fontWeight = item.bold ? '700' : '400';
+                    ta.style.fontStyle = item.italic ? 'italic' : 'normal';
+                    ta.style.textDecoration = item.underline ? 'underline' : 'none';
+                    ta.style.color = item.color;
+                    ta.style.background = item.whiteBg ? '#ffffff' : 'rgba(255, 255, 255, 0.88)';
+                    autoSizeTextEditor(ta, item);
+                    ta.focus();
+                } else {
+                    renderPageTexts(ws, activeTextRef.pageIdx);
+                }
+                positionFontPopover();
+                saveLayoutToStorage();
+            }
+        }
+        saveProfileToStorage();
+    }
+    document.getElementById('sp-ff-select')?.addEventListener('change', e => updateFontPrefAndActiveItem({ family: e.target.value }));
+    document.getElementById('sp-fs-input')?.addEventListener('input', e => updateFontPrefAndActiveItem({ size: Math.max(8, Math.min(72, Number(e.target.value) || 16)) }));
+    document.getElementById('sp-fb-btn')?.addEventListener('click', () => {
+        const next = !fontPrefs.bold;
+        document.getElementById('sp-fb-btn').classList.toggle('active', next);
+        updateFontPrefAndActiveItem({ bold: next });
+    });
+    document.getElementById('sp-fi-btn')?.addEventListener('click', () => {
+        const next = !fontPrefs.italic;
+        document.getElementById('sp-fi-btn').classList.toggle('active', next);
+        updateFontPrefAndActiveItem({ italic: next });
+    });
+    document.getElementById('sp-fu-btn')?.addEventListener('click', () => {
+        const next = !fontPrefs.underline;
+        document.getElementById('sp-fu-btn').classList.toggle('active', next);
+        updateFontPrefAndActiveItem({ underline: next });
+    });
+    document.getElementById('sp-fbg-btn')?.addEventListener('click', () => {
+        const next = !fontPrefs.whiteBg;
+        document.getElementById('sp-fbg-btn').classList.toggle('active', next);
+        updateFontPrefAndActiveItem({ whiteBg: next });
+    });
+    document.querySelectorAll('.sp-swatch').forEach(sw => {
+        sw.addEventListener('click', () => {
+            document.querySelectorAll('.sp-swatch').forEach(b => b.classList.remove('active'));
+            sw.classList.add('active');
+            updateFontPrefAndActiveItem({ color: sw.dataset.color });
+        });
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Shift' && activeTool === 'select' && !isEditingText) {
+            shiftMaskActive = true;
+            setActiveTool('mask');
+            return;
+        }
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable) return;
+        if (!e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyT') {
+            e.preventDefault();
+            setActiveTool(activeTool === 'text' ? 'select' : 'text');
+        } else if (e.key === 'Escape') {
+            if (activeTextRef && !isEditingText) closeFontPopover();
+            if (activeTool !== 'select') setActiveTool('select');
+        }
+    });
+
+    document.addEventListener('keyup', (e) => {
+        if (e.key === 'Shift' && shiftMaskActive) {
+            shiftMaskActive = false;
+            setActiveTool('select');
+        }
+    });
+})();
 
 
 </script>
