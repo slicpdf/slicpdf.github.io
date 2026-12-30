@@ -668,7 +668,7 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
         <div id="instructions-box" class="instructions-box">
             <div class="instructions-title" data-i18n="inst_title">Инструкция</div>
             <ul id="instructions-list">
-                <li><b>Синие линии по краям:</b> перетаскивайте для обрезки полей (в настройках можно установить значения полей для всех страниц).</li>
+                <li><b>Синие линии по краям:</b> перетаскивайте для обрезки полей (в блоке «Авторазметка» справа можно установить отступы для всех страниц).</li>
                 <li><b>Красные линии разреза:</b> <b>Двойной клик</b> — добавить линию; перетаскивание — сдвинуть; инструментом <b>«Удаление»</b> или <b>Alt (Option) + клик</b> — удалить.</li>
                 <li><b>Исключение задач:</b> клик инструментом <b>«Удаление»</b> или <b>Alt (Option) + клик</b> по области задачи — исключить из экспорта (красная штриховка); повторный клик — вернуть.</li>
                 <li><b>Продолжение предыдущей задачи:</b> наведите курсор на первую задачу (со 2-й стр.), чтобы приклеить её к последней задаче предыдущей страницы. Повторное нажатие отменяет привязку.</li>
@@ -697,8 +697,8 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
 </div>
 <aside id="settings-sidebar" class="settings-sidebar">
     <div class="sb-sticky-header">
-        <h3 class="sb-title" data-i18n="sb_settings">Настройки</h3>
-        <button type="button" id="reset-btn" class="sb-header-reset-btn" data-i18n-tip="tip_reset" data-tip="Вернуть настройки и разметку к заводским значениям (можно отменить через Ctrl+Z).">
+        <h3 class="sb-title" data-i18n="sb_settings">Авторазметка</h3>
+        <button type="button" id="reset-btn" class="sb-header-reset-btn" data-i18n-tip="tip_reset" data-tip="Вернуть авторазметку к исходным значениям и разблокировать её параметры (можно отменить через Ctrl+Z).">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
                 <path d="M3 3v5h5"/>
@@ -721,7 +721,7 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
             </div>
         </div>
         <div class="sb-group">
-            <div class="sb-group-title" data-i18n="grp_detect">Автоопределение границ задач</div>
+            <div class="sb-group-title" data-i18n="grp_detect">Определение границ задач</div>
             <div class="sb-control lockable-control" data-i18n-tip="tip_detect_mode" data-tip="Способ автоматического поиска границ между задачами: по номерам в текстовом слое, по красной строке (подходит для сканов) или по пустым промежуткам между блоками.">
                 <select id="detect-mode">
                     <option value="numbers" id="opt-numbers" data-i18n="mode_numbers">По номерам (текст)</option>
@@ -3594,7 +3594,7 @@ const TRANSLATIONS = {
         intro_desc: "Инструмент автоматически находит границы заданий на страницах PDF, позволяет вручную уточнить разрезы, привязать рисунки и выгрузить каждую задачу отдельным файлом PNG или отдельными страницами PDF.",
         inst_title: "Инструкция",
         inst_items: [
-            "<b>Синие линии по краям:</b> перетаскивайте для обрезки полей (в настройках справа можно установить отступы для всех страниц).",
+            "<b>Синие линии по краям:</b> перетаскивайте для обрезки полей (в блоке «Авторазметка» справа можно установить отступы для всех страниц).",
             "<b>Красные линии разреза:</b> <b>Двойной клик</b> — добавить линию; перетаскивание — сдвинуть; инструментом <b>«Удаление»</b> или <b>Alt (Option) + клик</b> — удалить.",
             "<b>Исключение задач:</b> клик инструментом <b>«Удаление»</b> или <b>Alt (Option) + клик</b> по области задачи — исключить из экспорта (красная штриховка); повторный клик — вернуть.",
             "<b>Продолжение предыдущей задачи:</b> наведите курсор на первую задачу (со 2-й стр.), чтобы приклеить её к последней задаче предыдущей страницы. Повторное нажатие отменяет привязку.",
@@ -3646,15 +3646,15 @@ const TRANSLATIONS = {
         fb_sending: "Отправка...",
         fb_sent_ok: "Спасибо! Сообщение отправлено.",
         fb_sent_err: "Ошибка отправки. Попробуйте позже.",
-        sb_settings: "Настройки",
+        sb_settings: "Авторазметка",
         btn_reset: "Сброс",
-        tip_reset: "Вернуть настройки и разметку к заводским значениям (можно отменить через Ctrl+Z).",
+        tip_reset: "Вернуть авторазметку к исходным значениям и разблокировать её параметры (можно отменить через Ctrl+Z).",
         grp_margins: "Обрезка полей",
         lbl_top: "Сверху:",
         tip_top_margin: "Минимальный отступ от верхнего края для всех страниц документа (верхняя синяя линия). Позволяет автоматически отсекать верхние колонтитулы и заголовки.",
         lbl_bottom: "Снизу:",
         tip_bot_margin: "Минимальный отступ от нижнего края для всех страниц документа (нижняя синяя линия). Позволяет автоматически отсекать номера страниц и нижние колонтитулы.",
-        grp_detect: "Автоопределение границ задач",
+        grp_detect: "Определение границ задач",
         tip_detect_mode: "Способ автоматического поиска границ между задачами: по номерам в текстовом слое, по красной строке (подходит для сканов) или по пустым промежуткам между блоками.",
         mode_numbers: "По номерам (текст)",
         mode_indent: "По отступам (скан)",
@@ -3691,7 +3691,7 @@ const TRANSLATIONS = {
         mask_choice: "Выбор: ",
         toast_link_mask: "Кликните по задаче для привязки (Esc — отмена)",
         toast_toggle_mask: "Кликните по задаче для привязки/отвязки (Esc — отмена)",
-        toast_reset_done: "Настройки и разметка сброшены.",
+        toast_reset_done: "Авторазметка восстановлена.",
         toast_restored: "Разметка восстановлена.",
         toast_auto_applied: "Применена авторазметка",
         toast_no_text: " (текст не найден)",
@@ -3733,7 +3733,7 @@ const TRANSLATIONS = {
         hist_num_pat: "смена формата номера",
         hist_indent_type: "смена типа сдвига",
         hist_png_name: "смена режима имён PNG",
-        hist_reset: "сброс настроек и разметки"
+        hist_reset: "сброс авторазметки"
 
     },
     en: {
@@ -3743,7 +3743,7 @@ const TRANSLATIONS = {
         intro_desc: "Automatically detects task boundaries on PDF pages, lets you fine-tune cuts manually, link figures to tasks, and export each task as a separate PNG file or individual PDF pages.",
         inst_title: "Instructions",
         inst_items: [
-            "<b>Blue edge lines:</b> drag to crop margins (set global margins for all pages in the settings sidebar).",
+            "<b>Blue edge lines:</b> drag to crop margins (set global margins for all pages in the Auto-layout sidebar).",
             "<b>Red cut lines:</b> <b>Double-click</b> to add a line; drag to move; use the <b>Delete</b> tool or <b>Alt (Option) + click</b> to remove.",
             "<b>Exclude tasks:</b> click a task zone with the <b>Delete</b> tool or <b>Alt (Option) + click</b> to exclude it from export (red hatch); click again to restore.",
             "<b>Continue previous task:</b> hover over the first task (from page 2+) and click the link button to merge it with the last task of the previous page. Click again to unlink.",
@@ -3795,15 +3795,15 @@ const TRANSLATIONS = {
         fb_sending: "Sending...",
         fb_sent_ok: "Thank you! Your message has been sent.",
         fb_sent_err: "Failed to send. Please try again later.",
-        sb_settings: "Settings",
+        sb_settings: "Auto-layout",
         btn_reset: "Reset",
-        tip_reset: "Reset settings and layout to defaults (can be undone with Ctrl+Z).",
+        tip_reset: "Reset auto-layout to default values and unlock its parameters (can be undone with Ctrl+Z).",
         grp_margins: "Margin Cropping",
         lbl_top: "Top:",
         tip_top_margin: "Minimum top margin for all document pages (top blue line). Automatically trims running headers and titles.",
         lbl_bottom: "Bottom:",
         tip_bot_margin: "Minimum bottom margin for all document pages (bottom blue line). Automatically trims page numbers and footers.",
-        grp_detect: "Auto-detect Task Boundaries",
+        grp_detect: "Task Boundary Detection",
         tip_detect_mode: "Method for detecting boundaries between tasks: by numbering in the text layer, by line indentation (good for scans), or by blank horizontal gaps.",
         mode_numbers: "By numbers (text)",
         mode_indent: "By indentation (scan)",
@@ -3840,7 +3840,7 @@ const TRANSLATIONS = {
         mask_choice: "Selected: ",
         toast_link_mask: "Click a task to link (Esc to cancel)",
         toast_toggle_mask: "Click a task to link/unlink (Esc to cancel)",
-        toast_reset_done: "Settings and layout have been reset.",
+        toast_reset_done: "Auto-layout has been reset.",
         toast_restored: "Layout restored.",
         toast_auto_applied: "Auto-layout applied",
         toast_no_text: " (no text layer found)",
@@ -3882,7 +3882,7 @@ const TRANSLATIONS = {
         hist_num_pat: "change number format",
         hist_indent_type: "change indent type",
         hist_png_name: "change PNG naming mode",
-        hist_reset: "reset settings and layout"
+        hist_reset: "reset auto-layout"
     }
 };
 
