@@ -10,6 +10,7 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
     <title>Разрезать PDF на задачи или на несколько частей по горизонтали онлайн</title>
     <meta name="description" content="Автоматическая и ручная нарезка PDF на отдельные задачи в PNG и PDF. Разрезать страницы PDF по горизонтали на любое количество частей онлайн.">
     <meta name="keywords" content="нарезка pdf на задачи, разрезать pdf на задачи онлайн, вырезать задачи из pdf в png, разрезать страницу pdf по горизонтали на несколько частей, разделитель pdf">
+    <link rel="canonical" href="https://slicpdf.github.io/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="slicpdf">
     <meta property="og:title" content="Разрезать PDF на задачи или по горизонтали на части">
@@ -615,9 +616,9 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
             <option value="ru">RU</option>
             <option value="en">EN</option>
         </select>
-        <h2 data-i18n="header_title">Разрезать PDF на задачи</h2>
+        <h1 style="font-size: 1.5em; margin: 0.83em 0;" data-i18n="header_title">Разрезать PDF на задачи</h1>
         <div id="intro-description-box" class="intro-box">
-            <p data-i18n="intro_desc">Инструмент автоматически находит границы заданий на страницах PDF, позволяет вручную уточнить разрезы, привязать рисунки и выгрузить каждую задачу отдельным файлом PNG или отдельными страницами PDF.</p>
+            <p data-i18n="intro_desc">Инструмент позволяет разрезать страницы PDF по горизонтали на любое количество частей или отдельные задачи. Есть авторазметка заданий по номерам, отступам и пустым промежуткам. Линии разреза можно уточнить вручную, привязать к задачам рисунки и выгрузить каждый фрагмент отдельным файлом PNG или страницами PDF.</p>
             <svg class="intro-diagram" width="356" height="180" viewBox="0 0 356 180" id="intro-svg-diagram">
                 <rect x="16" y="16" width="126" height="148" rx="8" fill="#ffffff" stroke="#d2d2d7" stroke-width="1.5"/>
                 <rect x="26" y="26" width="106" height="122" rx="4" fill="none" stroke="#0071e3" stroke-width="1.3" stroke-dasharray="4 3"/>
@@ -858,7 +859,7 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
     let currentNumPattern = 'dot';
     let currentNumLeftTol = 40;
     let currentIndentMode = 'first-line';
-    let currentViewZoom = 1.0;
+    let viewZoom = 1.0;
     let activeTool = 'select';
     let isDraggingText = false;
     let shiftMaskActive = false;
@@ -1324,9 +1325,21 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
                 return;
             }
         }
+        if (e.key === 'Alt' && activeTool === 'select' && !isTyping) {
+            document.querySelectorAll('.workspace').forEach(ws => {
+                ws.classList.add('sp-tool-delete');
+                ws.style.cursor = DELETE_CURSOR_SVG;
+            });
+            return;
+        }
         if (!e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyT' && !isTyping) {
             e.preventDefault();
             setActiveTool(activeTool === 'text' ? 'select' : 'text');
+            return;
+        }
+        if ((e.key === 'Delete' || e.key === 'Backspace') && !isTyping && activeTextRef && !isEditingText) {
+            e.preventDefault();
+            deleteTextItem(activeTextRef.pageIdx, activeTextRef.textId);
             return;
         }
         if (e.key === 'Escape' && !isTyping) {
@@ -1335,7 +1348,7 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
                 refreshAllOverlays();
                 hideToast();
             }
-            if (activeTextCtx) deselectTextBlock();
+            if (activeTextRef) closeFontPopover();
             if (activeTool !== 'select') setActiveTool('select');
         }
     });
@@ -1344,6 +1357,12 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
         if (e.key === 'Shift' && shiftMaskActive) {
             shiftMaskActive = false;
             setActiveTool('select');
+        }
+        if (e.key === 'Alt' && activeTool !== 'delete') {
+            document.querySelectorAll('.workspace').forEach(ws => {
+                ws.classList.remove('sp-tool-delete');
+                ws.style.cursor = '';
+            });
         }
     });
 
@@ -1769,6 +1788,7 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
                 if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
                 redoStack = []; 
                 pendingSnap = null;
+                updateUndoRedoButtons();
             }
         });
     }
@@ -3591,14 +3611,15 @@ const TRANSLATIONS = {
         page_title: "Разрезать PDF на задачи или на несколько частей по горизонтали онлайн",
         page_desc: "Автоматическая и ручная нарезка PDF на отдельные задачи в PNG и PDF. Разрезать страницы PDF по горизонтали на любое количество частей онлайн.",
         header_title: "Разрезать PDF на задачи",
-        intro_desc: "Инструмент автоматически находит границы заданий на страницах PDF, позволяет вручную уточнить разрезы, привязать рисунки и выгрузить каждую задачу отдельным файлом PNG или отдельными страницами PDF.",
+        intro_desc: "Инструмент позволяет разрезать страницы PDF по горизонтали на любое количество частей или отдельные задачи. Есть авторазметка заданий по номерам, отступам и пустым промежуткам. Линии разреза можно уточнить вручную, привязать к задачам рисунки и выгрузить каждый фрагмент отдельным файлом PNG или страницами PDF.",
         inst_title: "Инструкция",
         inst_items: [
             "<b>Синие линии по краям:</b> перетаскивайте для обрезки полей (в блоке «Авторазметка» справа можно установить отступы для всех страниц).",
             "<b>Красные линии разреза:</b> <b>Двойной клик</b> — добавить линию; перетаскивание — сдвинуть; инструментом <b>«Удаление»</b> или <b>Alt (Option) + клик</b> — удалить.",
             "<b>Исключение задач:</b> клик инструментом <b>«Удаление»</b> или <b>Alt (Option) + клик</b> по области задачи — исключить из экспорта (красная штриховка); повторный клик — вернуть.",
             "<b>Продолжение предыдущей задачи:</b> наведите курсор на первую задачу (со 2-й стр.), чтобы приклеить её к последней задаче предыдущей страницы. Повторное нажатие отменяет привязку.",
-            "<b>Зелёные маски картинок:</b> выберите инструмент <b>«Маска»</b> (или зажмите <b>Shift</b>) и выделите рисунок мышью, затем кликните по задаче — маска сразу привяжется. Если не выбирать задачу (нажать <b>Esc</b> или кликнуть мимо), маска останется с пометкой <b>«Ластик»</b> и сотрёт выделенную область при экспорте. <b>Клик по маске</b> — изменить привязку; инструментом <b>«Удаление»</b> или <b>Alt + клик</b> — удалить маску."
+            "<b>Зелёные маски картинок:</b> выберите инструмент <b>«Маска»</b> (или зажмите <b>Shift</b>) и выделите рисунок мышью, затем кликните по задаче — маска сразу привяжется. Если не выбирать задачу (нажать <b>Esc</b> или кликнуть мимо), маска останется с пометкой <b>«Ластик»</b> и сотрёт выделенную область при экспорте. <b>Кликните по маске</b>, чтобы привязать её к задаче, добавить ещё одну задачу или снять привязку кликом по подсвеченной зелёной области. Инструментом <b>«Удаление»</b> или <b>Alt + клик</b> — удалить маску.",
+            "<b>Текст:</b> выберите инструмент <b>«Текст»</b> (или нажмите <b>T</b>) и кликните по странице, чтобы добавить надпись; <b>двойной клик</b> по тексту — редактировать и настроить шрифт; инструментом <b>«Удаление»</b>, <b>Alt + клик</b> или клавишей <b>Delete</b> — удалить."
         ],
         tb_mask: "Маска",
         tb_text: "Текст",
@@ -3740,14 +3761,15 @@ const TRANSLATIONS = {
         page_title: "Split PDF into Tasks or Horizontally into Parts Online",
         page_desc: "Automatic and manual PDF splitting into separate tasks as PNG or PDF. Split PDF pages horizontally into any number of parts online.",
         header_title: "Split PDF into Tasks",
-        intro_desc: "Automatically detects task boundaries on PDF pages, lets you fine-tune cuts manually, link figures to tasks, and export each task as a separate PNG file or individual PDF pages.",
+        intro_desc: "Split PDF pages horizontally into any number of parts or separate tasks. Includes automatic task detection by numbers, indentation, or blank gaps. Fine-tune cut lines manually, link figures to tasks, and export each part as a separate PNG file or individual PDF pages.",
         inst_title: "Instructions",
         inst_items: [
             "<b>Blue edge lines:</b> drag to crop margins (set global margins for all pages in the Auto-layout sidebar).",
             "<b>Red cut lines:</b> <b>Double-click</b> to add a line; drag to move; use the <b>Delete</b> tool or <b>Alt (Option) + click</b> to remove.",
             "<b>Exclude tasks:</b> click a task zone with the <b>Delete</b> tool or <b>Alt (Option) + click</b> to exclude it from export (red hatch); click again to restore.",
             "<b>Continue previous task:</b> hover over the first task (from page 2+) and click the link button to merge it with the last task of the previous page. Click again to unlink.",
-            "<b>Green image masks:</b> select the <b>Mask</b> tool (or hold <b>Shift</b>) and drag over a figure, then click a task to link it. If you skip selecting a task (press <b>Esc</b> or click outside), the mask stays labeled <b>\"Eraser\"</b> and erases the area on export. <b>Click a mask</b> to edit task links; use the <b>Delete</b> tool or <b>Alt + click</b> to remove."
+            "<b>Green image masks:</b> select the <b>Mask</b> tool (or hold <b>Shift</b>) and drag over a figure, then click a task to link it. If you skip selecting a task (press <b>Esc</b> or click outside), the mask stays labeled <b>\"Eraser\"</b> and erases the area on export. <b>Click a mask</b> to link it to a task, add another task, or unlink by clicking the highlighted green zone. Use the <b>Delete</b> tool or <b>Alt + click</b> to remove.",
+            "<b>Text:</b> select the <b>Text</b> tool (or press <b>T</b>) and click on a page to add a label; <b>double-click</b> text to edit content and font settings; use the <b>Delete</b> tool, <b>Alt + click</b>, or press <b>Delete</b> to remove."
         ],
         tb_mask: "Mask",
         tb_text: "Text",
@@ -3963,6 +3985,9 @@ function applyLanguage(lang) {
 const ABACUS_BASE = "https://abacus.jasoncameron.dev/";
 const ABACUS_NS = "slicpdf_github_io_v1";
 const ABACUS_KEY = "downloads";
+const IS_LOCAL_RUN = location.protocol === 'file:' ||
+    location.hostname === 'localhost' ||
+    location.hostname === '127.0.0.1';
 
 async function loadDownloadStats() {
     const statEl = document.getElementById('stat-downloads');
@@ -3978,7 +4003,7 @@ async function loadDownloadStats() {
 }
 
 async function trackDocOnce() {
-    if (docCounted) return;
+    if (docCounted || IS_LOCAL_RUN) return;
     docCounted = true;
     const statEl = document.getElementById('stat-downloads');
     try {
@@ -4118,6 +4143,8 @@ loadDownloadStats();
         if (activeTextRef) {
             const item = (pagesData[activeTextRef.pageIdx]?.texts || []).find(it => it.id === activeTextRef.textId);
             if (item) {
+                pushUndoState();
+                markManualEdit();
                 Object.assign(item, patch);
                 const ws = document.querySelector(`.workspace[data-page-idx="${activeTextRef.pageIdx}"]`);
                 const ta = ws?.querySelector('.sp-text-editor');
@@ -4168,30 +4195,6 @@ loadDownloadStats();
             sw.classList.add('active');
             updateFontPrefAndActiveItem({ color: sw.dataset.color });
         });
-    });
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Shift' && activeTool === 'select' && !isEditingText) {
-            shiftMaskActive = true;
-            setActiveTool('mask');
-            return;
-        }
-        const tag = document.activeElement?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable) return;
-        if (!e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyT') {
-            e.preventDefault();
-            setActiveTool(activeTool === 'text' ? 'select' : 'text');
-        } else if (e.key === 'Escape') {
-            if (activeTextRef && !isEditingText) closeFontPopover();
-            if (activeTool !== 'select') setActiveTool('select');
-        }
-    });
-
-    document.addEventListener('keyup', (e) => {
-        if (e.key === 'Shift' && shiftMaskActive) {
-            shiftMaskActive = false;
-            setActiveTool('select');
-        }
     });
 })();
 
