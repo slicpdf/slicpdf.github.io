@@ -10,7 +10,6 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
     <title>Разрезать PDF на задачи или на несколько частей по горизонтали онлайн</title>
     <meta name="description" content="Автоматическая и ручная нарезка PDF на отдельные задачи в PNG и PDF. Разрезать страницы PDF по горизонтали на любое количество частей онлайн.">
     <meta name="keywords" content="нарезка pdf на задачи, разрезать pdf на задачи онлайн, вырезать задачи из pdf в png, разрезать страницу pdf по горизонтали на несколько частей, разделитель pdf">
-    <link rel="canonical" href="https://slicpdf.github.io/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="slicpdf">
     <meta property="og:title" content="Разрезать PDF на задачи или по горизонтали на части">
@@ -26,9 +25,27 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
     <script src="libs/jszip.min.js"></script>
     <script>
         const siteOrigin = "https://slicpdf.github.io/";
+        const enOrigin = siteOrigin + "?lang=en";
+        const urlParams = new URLSearchParams(window.location.search);
+        const isEnUrl = urlParams.get('lang') === 'en';
+        const activePageUrl = isEnUrl ? enOrigin : siteOrigin;
+
+        const addHeadLink = (rel, href, hreflang) => {
+            const link = document.createElement('link');
+            link.rel = rel;
+            link.href = href;
+            if (hreflang) link.hreflang = hreflang;
+            document.head.appendChild(link);
+        };
+
+        addHeadLink('canonical', activePageUrl);
+        addHeadLink('alternate', siteOrigin, 'ru');
+        addHeadLink('alternate', enOrigin, 'en');
+        addHeadLink('alternate', siteOrigin, 'x-default');
+
         const ogUrl = document.createElement('meta');
         ogUrl.setAttribute('property', 'og:url');
-        ogUrl.setAttribute('content', siteOrigin);
+        ogUrl.setAttribute('content', activePageUrl);
         document.head.appendChild(ogUrl);
     </script>
     <style>
@@ -3962,20 +3979,55 @@ function applyLanguage(lang) {
     if (typeof loadDownloadStats === 'function') loadDownloadStats();
 }
 
+function syncUrlLangParam(lang) {
+    const baseOrigin = "https://slicpdf.github.io/";
+    const targetCanonical = lang === 'en' ? (baseOrigin + "?lang=en") : baseOrigin;
+
+    try {
+        const url = new URL(window.location.href);
+        if (lang === 'en') {
+            url.searchParams.set('lang', 'en');
+        } else {
+            url.searchParams.delete('lang');
+        }
+        window.history.replaceState({}, '', url.toString());
+    } catch (e) {}
+
+    const canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (canonicalEl) canonicalEl.setAttribute('href', targetCanonical);
+
+    const ogUrlEl = document.querySelector('meta[property="og:url"]');
+    if (ogUrlEl) ogUrlEl.setAttribute('content', targetCanonical);
+}
+
 (function initLanguage() {
-    let saved = null;
-    try { saved = localStorage.getItem('slicpdf_lang'); } catch (e) {}
-    if (saved === 'ru' || saved === 'en') {
-        applyLanguage(saved);
-    } else {
-        const navLang = (navigator.language || navigator.userLanguage || 'ru').toLowerCase();
-        applyLanguage(navLang.startsWith('ru') ? 'ru' : 'en');
+    const params = new URLSearchParams(window.location.search);
+    const urlLang = params.get('lang');
+    const isSearchBot = /bot|crawl|spider|slurp|yandex|google/i.test(navigator.userAgent || '');
+
+    let savedLang = null;
+    if (!isSearchBot) {
+        try { savedLang = localStorage.getItem('slicpdf_lang'); } catch (e) {}
     }
+
+    if (urlLang === 'en' || urlLang === 'ru') {
+        applyLanguage(urlLang);
+        if (!isSearchBot) {
+            try { localStorage.setItem('slicpdf_lang', urlLang); } catch (e) {}
+        }
+    } else if (!isSearchBot && savedLang === 'en') {
+        syncUrlLangParam('en');
+        applyLanguage('en');
+    } else {
+        applyLanguage('ru');
+    }
+
     const langSelect = document.getElementById('lang-select');
     if (langSelect) {
         langSelect.addEventListener('change', (e) => {
             const val = e.target.value;
             try { localStorage.setItem('slicpdf_lang', val); } catch (err) {}
+            syncUrlLangParam(val);
             applyLanguage(val);
         });
     }
@@ -4111,11 +4163,12 @@ loadDownloadStats();
     });
 
     document.getElementById('sp-top-lang')?.addEventListener('change', (e) => {
-
         const val = e.target.value;
         try { localStorage.setItem('slicpdf_lang', val); } catch (err) {}
+        syncUrlLangParam(val);
         applyLanguage(val);
     });
+
 
     if (containerEl) {
         containerEl.addEventListener('scroll', () => {
