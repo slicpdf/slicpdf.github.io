@@ -7,16 +7,14 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Разрезать PDF на задачи или на несколько частей по горизонтали онлайн</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Разрезать PDF на задачи или на несколько частей по горизонтали онлайн — slicpdf</title>
     <meta name="description" content="Автоматическая и ручная нарезка PDF на отдельные задачи в PNG и PDF. Разрезать страницы PDF по горизонтали на любое количество частей онлайн.">
-    <meta name="keywords" content="нарезка pdf на задачи, разрезать pdf на задачи онлайн, вырезать задачи из pdf в png, разрезать страницу pdf по горизонтали на несколько частей, разделитель pdf">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="slicpdf">
     <meta property="og:title" content="Разрезать PDF на задачи или по горизонтали на части">
     <meta property="og:description" content="Автоматическая и ручная нарезка PDF на отдельные задания в PNG и PDF. Удобное деление страниц по горизонтали на любое количество фрагментов.">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
     <link rel="icon" href="favicon.ico?v=2" sizes="any">
     <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -26,6 +24,7 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
     <script>
         const siteOrigin = "https://slicpdf.github.io/";
         const enOrigin = siteOrigin + "?lang=en";
+        const ogImageUrl = siteOrigin + "og-preview.png";
         const urlParams = new URLSearchParams(window.location.search);
         const isEnUrl = urlParams.get('lang') === 'en';
         const activePageUrl = isEnUrl ? enOrigin : siteOrigin;
@@ -38,15 +37,44 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
             document.head.appendChild(link);
         };
 
+        const addMetaProp = (prop, content) => {
+            const meta = document.createElement('meta');
+            meta.setAttribute('property', prop);
+            meta.setAttribute('content', content);
+            document.head.appendChild(meta);
+        };
+
         addHeadLink('canonical', activePageUrl);
         addHeadLink('alternate', siteOrigin, 'ru');
         addHeadLink('alternate', enOrigin, 'en');
         addHeadLink('alternate', siteOrigin, 'x-default');
 
-        const ogUrl = document.createElement('meta');
-        ogUrl.setAttribute('property', 'og:url');
-        ogUrl.setAttribute('content', activePageUrl);
-        document.head.appendChild(ogUrl);
+        addMetaProp('og:url', activePageUrl);
+        addMetaProp('og:image', ogImageUrl);
+
+        const ldScript = document.createElement('script');
+        ldScript.type = 'application/ld+json';
+        ldScript.textContent = JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            "name": "slicpdf",
+            "alternateName": ["SlicPDF", "slicpdf.github.io"],
+            "url": activePageUrl,
+
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "inLanguage": isEnUrl ? "en" : "ru",
+            "description": isEnUrl
+                ? "Automatic and manual PDF splitting into separate tasks as PNG or PDF."
+                : "Автоматическая и ручная нарезка PDF на отдельные задачи в PNG и PDF онлайн.",
+            "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "RUB"
+            }
+        });
+        document.head.appendChild(ldScript);
     </script>
     <style>
         html, body { height: 100%; margin: 0; }
@@ -378,8 +406,13 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
         .site-footer b { color: #6e6e73; font-weight: 600; }
         .footer-bar {
             display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
-            gap: 10px 18px; margin-top: 12px; font-size: 12.5px; color: #86868b;
+            gap: 10px 18px; margin-top: 10px; font-size: 12.5px; color: #86868b;
         }
+        .footer-link {
+            color: #86868b; text-decoration: none;
+            transition: color 0.15s ease;
+        }
+        .footer-link:hover { color: #0071e3; }
         .footer-feedback-btn {
             background: transparent; color: #0071e3; border: 1px solid rgba(0, 113, 227, 0.35);
             border-radius: 7px; padding: 4px 11px; font-size: 12.5px; font-weight: 500;
@@ -545,11 +578,44 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
         }
         .sp-swatch:hover { transform: scale(1.1); }
         .sp-swatch.active { box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px #0071e3; }
-
-
-
+        .seo-section {
+            max-width: 780px; margin: 20px auto 0; background: #ffffff;
+            border-radius: 12px; padding: 20px 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05); text-align: left;
+            font-size: 13.5px; line-height: 1.55; color: #3a3a3c;
+        }
+        .seo-section h2 {
+            font-size: 16px; font-weight: 700; color: #1d1d1f; margin: 0 0 10px;
+        }
+        .seo-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px; margin-bottom: 18px;
+        }
+        .seo-card {
+            background: #f9f9fb; border: 1px solid #e5e5ea;
+            border-radius: 9px; padding: 12px 14px;
+        }
+        .seo-card h3 {
+            font-size: 13.5px; font-weight: 600; color: #1d1d1f; margin: 0 0 4px;
+        }
+        .seo-card p { margin: 0; font-size: 12.5px; color: #6e6e73; }
+        .seo-faq details {
+            border-top: 1px solid #eceff3; padding: 9px 0;
+        }
+        .seo-faq details:last-child { padding-bottom: 0; }
+        .seo-faq summary {
+            font-weight: 600; color: #1d1d1f; cursor: pointer; list-style: none;
+        }
+        .seo-faq summary::-webkit-details-marker { display: none; }
+        .seo-faq summary::before {
+            content: '+'; display: inline-block; width: 16px;
+            color: #0071e3; font-weight: 700;
+        }
+        .seo-faq details[open] summary::before { content: '−'; }
+        .seo-faq details p { margin: 6px 0 2px 16px; color: #3a3a3c; }
     </style>
 </head>
+
 
 <body>
 <header id="sp-top-bar">
@@ -703,11 +769,47 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
         </div>
     </div>
     <div id="pages-container"></div>
+    <section id="seo-info-section" class="seo-section">
+        <h2 data-i18n="seo_cases_title">Для каких задач подходит slicpdf</h2>
+        <div class="seo-grid">
+            <div class="seo-card">
+                <h3 data-i18n="seo_c1_t">Нарезка вариантов ЕГЭ и ОГЭ</h3>
+                <p data-i18n="seo_c1_p">Автоматическое разделение сборников ФИПИ и тренировочных вариантов по номерам заданий в отдельные картинки PNG.</p>
+            </div>
+            <div class="seo-card">
+                <h3 data-i18n="seo_c2_t">Сканы учебников и задачников</h3>
+                <p data-i18n="seo_c2_p">Поиск границ по красной строке, висячим номерам или пустым промежуткам даже без текстового слоя в PDF.</p>
+            </div>
+            <div class="seo-card">
+                <h3 data-i18n="seo_c3_t">Удаление колонтитулов и лишнего</h3>
+                <p data-i18n="seo_c3_p">Обрезка полей для всех страниц сразу, привязка вынесенных рисунков к задачам и инструмент «Ластик».</p>
+            </div>
+        </div>
+        <h2 data-i18n="seo_faq_title">Частые вопросы</h2>
+        <div class="seo-faq">
+            <details>
+                <summary data-i18n="seo_q1">Как разрезать каждую страницу PDF на несколько частей?</summary>
+                <p data-i18n="seo_a1">Загрузите PDF-файл: программа автоматически расставит красные линии разреза. Вы можете добавить линии двойным кликом, сдвинуть их мышью и скачать результат в виде ZIP-архива с PNG или нового PDF.</p>
+            </details>
+                        <details>
+                <summary data-i18n="seo_q2">Работает ли инструмент автономно и без ограничений по размеру?</summary>
+                <p data-i18n="seo_a2">Да. Файлы не отправляются на сервер — вся обработка идёт прямо в вашем браузере. Нет лимитов на вес PDF и число страниц, не тратится трафик на загрузку в сеть, а после открытия вкладки можно работать полностью офлайн.</p>
+            </details>
+            <details>
+                <summary data-i18n="seo_q3">Сохраняется ли разметка при закрытии вкладки или открытии похожего файла?</summary>
+                <p data-i18n="seo_a3">Да. Разметка и настройки сохраняются локально на вашем устройстве: можно закрыть вкладку и вернуться к документу позже, а для новых файлов из той же серии настройки применятся автоматически.</p>
+            </details>
+            <details>
+                <summary data-i18n="seo_q4">Что делать, если задача перенесена на следующую страницу?</summary>
+                <p data-i18n="seo_a4">Наведите курсор на верхний фрагмент следующей страницы и нажмите «Продолжение предыдущей задачи» — при экспорте оба куска объединятся в один файл.</p>
+            </details>
+        </div>
+    </section>
         <footer class="site-footer">
             <p><b data-i18n="footer_local_b">Локальная обработка в браузере без отправки файлов на сервер.</b></p>
-            <p data-i18n="footer_local_p">Разметка и настройки сохраняются на вашем устройстве: вы можете вернуться к работе над документом позже или автоматически применить настройки к новым файлам из той же серии.</p>
             <div class="footer-bar">
                 <span><span data-i18n="footer_stat_label">Обработано документов:</span> <b id="stat-downloads">—</b></span>
+                <a id="footer-gh-link" class="footer-link" target="_blank" rel="noopener">GitHub</a>
                 <button type="button" id="open-feedback-btn" class="footer-feedback-btn" data-i18n="footer_fb_btn">Отзыв или предложение</button>
             </div>
         </footer>
@@ -839,6 +941,8 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
     </div>
 </div>
 <script>
+    const ghLinkEl = document.getElementById('footer-gh-link');
+    if (ghLinkEl) ghLinkEl.href = "https://github.com/slicpdf/slicpdf.github.io";
     const svgEl = document.getElementById('intro-svg-diagram');
     if (svgEl) svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     if (typeof pdfjsLib !== 'undefined') {
@@ -2019,6 +2123,8 @@ License: PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licen
                 document.body.classList.add('has-settings-sidebar');
                 settingsSidebar.classList.add('visible');
                 document.getElementById('intro-description-box').style.display = 'none';
+                const seoSec = document.getElementById('seo-info-section');
+                if (seoSec) seoSec.style.display = 'none';
                 document.getElementById('instructions-box').style.display = 'block';
                 document.getElementById('file-btn-text').innerText = t('select_other_file');
 
@@ -3625,8 +3731,24 @@ let docCounted = false;
 
 const TRANSLATIONS = {
     ru: {
-        page_title: "Разрезать PDF на задачи или на несколько частей по горизонтали онлайн",
+        page_title: "Разрезать PDF на задачи или на несколько частей по горизонтали онлайн — slicpdf",
         page_desc: "Автоматическая и ручная нарезка PDF на отдельные задачи в PNG и PDF. Разрезать страницы PDF по горизонтали на любое количество частей онлайн.",
+        seo_cases_title: "Для каких задач подходит slicpdf",
+        seo_c1_t: "Нарезка вариантов ЕГЭ и ОГЭ",
+        seo_c1_p: "Автоматическое разделение сборников ФИПИ и тренировочных вариантов по номерам заданий в отдельные картинки PNG.",
+        seo_c2_t: "Сканы учебников и задачников",
+        seo_c2_p: "Поиск границ по красной строке, висячим номерам или пустым промежуткам даже без текстового слоя в PDF.",
+        seo_c3_t: "Удаление колонтитулов и лишнего",
+        seo_c3_p: "Обрезка полей для всех страниц сразу, привязка вынесенных рисунков к задачам и инструмент «Ластик».",
+        seo_faq_title: "Частые вопросы",
+        seo_q1: "Как разрезать каждую страницу PDF на несколько частей?",
+        seo_a1: "Загрузите PDF-файл: программа автоматически расставит красные линии разреза. Вы можете добавить линии двойным кликом, сдвинуть их мышью и скачать результат в виде ZIP-архива с PNG или нового PDF.",
+        seo_q2: "Работает ли инструмент автономно и без ограничений по размеру?",
+        seo_a2: "Да. Файлы не отправляются на сервер — вся обработка идёт прямо в вашем браузере. Нет лимитов на вес PDF и число страниц, не тратится трафик на загрузку в сеть, а после открытия вкладки можно работать полностью офлайн.",
+        seo_q3: "Сохраняется ли разметка при закрытии вкладки или открытии похожего файла?",
+        seo_a3: "Да. Разметка и настройки сохраняются локально на вашем устройстве: можно закрыть вкладку и вернуться к документу позже, а для новых файлов из той же серии настройки применятся автоматически.",
+        seo_q4: "Что делать, если задача перенесена на следующую страницу?",
+        seo_a4: "Наведите курсор на верхний фрагмент следующей страницы и нажмите «Продолжение предыдущей задачи» — при экспорте оба куска объединятся в один файл.",
         header_title: "Разрезать PDF на задачи",
         intro_desc: "Инструмент позволяет разрезать страницы PDF по горизонтали на любое количество частей или отдельные задачи. Есть авторазметка заданий по номерам, отступам и пустым промежуткам. Линии разреза можно уточнить вручную, привязать к задачам рисунки и выгрузить каждый фрагмент отдельным файлом PNG или страницами PDF.",
         inst_title: "Инструкция",
@@ -3670,7 +3792,6 @@ const TRANSLATIONS = {
         select_file: "Выбрать или перетащить файл PDF",
         select_other_file: "Выбрать другой файл PDF",
         footer_local_b: "Локальная обработка в браузере без отправки файлов на сервер.",
-        footer_local_p: "Разметка и настройки сохраняются на вашем устройстве: вы можете вернуться к работе над документом позже или автоматически применить настройки к новым файлам из той же серии.",
         footer_stat_label: "Обработано документов:",
         footer_fb_btn: "Отзыв или предложение",
         fb_modal_title: "Обратная связь",
@@ -3775,8 +3896,24 @@ const TRANSLATIONS = {
 
     },
     en: {
-        page_title: "Split PDF into Tasks or Horizontally into Parts Online",
+        page_title: "Split PDF into Tasks or Horizontally into Parts Online — slicpdf",
         page_desc: "Automatic and manual PDF splitting into separate tasks as PNG or PDF. Split PDF pages horizontally into any number of parts online.",
+        seo_cases_title: "Common Use Cases",
+        seo_c1_t: "Exam & Worksheet Splitting",
+        seo_c1_p: "Automatically split problem sets and exam papers by task numbers into individual PNG images.",
+        seo_c2_t: "Scanned Textbooks & Problem Books",
+        seo_c2_p: "Detect task boundaries by first-line indents, hanging numbers, or blank gaps even without a text layer.",
+        seo_c3_t: "Margin Cropping & Figure Linking",
+        seo_c3_p: "Trim headers and footers globally, link detached diagrams to tasks, or erase unwanted elements.",
+        seo_faq_title: "Frequently Asked Questions",
+        seo_q1: "How do I split each PDF page into multiple parts?",
+        seo_a1: "Drop or select a PDF file to auto-detect cut lines. Add lines with a double-click, adjust them manually, and download a ZIP archive of PNGs or a cropped PDF.",
+        seo_q2: "Does it work offline without file-size limits?",
+        seo_a2: "Yes. Files never leave your browser—all processing happens locally on your device. There are no limits on file size or page count, no upload wait, and once the tab is open you can work completely offline.",
+        seo_q3: "Is my layout saved if I close the tab or open a similar file?",
+        seo_a3: "Yes. Layouts and settings are stored locally in your browser: you can close the tab and resume later, or automatically apply the same settings to new files from the same series.",
+        seo_q4: "What if a task continues onto the next page?",
+        seo_a4: "Hover over the top fragment on the next page and click \"Continue previous task\" to merge both parts into a single output file.",
         header_title: "Split PDF into Tasks",
         intro_desc: "Split PDF pages horizontally into any number of parts or separate tasks. Includes automatic task detection by numbers, indentation, or blank gaps. Fine-tune cut lines manually, link figures to tasks, and export each part as a separate PNG file or individual PDF pages.",
         inst_title: "Instructions",
@@ -3820,7 +3957,6 @@ const TRANSLATIONS = {
         select_file: "Select or drop a PDF file",
         select_other_file: "Select another PDF file",
         footer_local_b: "Local browser processing — your files are never uploaded to any server.",
-        footer_local_p: "Layouts and settings are saved locally on your device: resume working on a document later or automatically apply settings to new files from the same series.",
         footer_stat_label: "Documents processed:",
         footer_fb_btn: "Feedback or suggestion",
         fb_modal_title: "Feedback",
